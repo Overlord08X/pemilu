@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CandidateController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\VoterController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\Auth\VoterLoginController;
@@ -54,6 +55,10 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/statistik', [DashboardController::class, 'stats'])->name('dashboard.stats');
 
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
     Route::resource('candidates', CandidateController::class)->except('show');
 
     Route::get('/voters', [VoterController::class, 'index'])->name('voters.index');
@@ -67,6 +72,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
 
 Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::resource('admins', AdminController::class)->except('show');
+    Route::patch('/admins/{admin}/reset-password', [AdminController::class, 'resetPassword'])->name('admins.reset-password');
 
     Route::get('/pengaturan', [ElectionSettingController::class, 'edit'])->name('settings.edit');
     Route::put('/pengaturan', [ElectionSettingController::class, 'update'])->name('settings.update');

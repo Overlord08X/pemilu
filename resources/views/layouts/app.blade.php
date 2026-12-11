@@ -28,6 +28,8 @@
                class="nav-link {{ request()->routeIs('admin.candidates.*') ? 'nav-link-active' : '' }}">Kandidat</a>
             <a href="{{ route('admin.voters.index') }}" @if (request()->routeIs('admin.voters.*')) aria-current="page" @endif
                class="nav-link {{ request()->routeIs('admin.voters.*') ? 'nav-link-active' : '' }}">Pemilih</a>
+            <a href="{{ route('admin.profile.edit') }}" @if (request()->routeIs('admin.profile.*')) aria-current="page" @endif
+               class="nav-link {{ request()->routeIs('admin.profile.*') ? 'nav-link-active' : '' }}">Profil Saya</a>
             <a href="{{ route('public.dashboard') }}" target="_blank" rel="noopener" class="nav-link">
                 Layar Publik <span class="ml-auto text-xs text-slate-400" aria-hidden="true">&#8599;</span>
             </a>
@@ -57,10 +59,10 @@
                 <button id="menu-toggle" type="button"
                         class="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 lg:hidden"
                         aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">&#9776;</button>
-                <div>
-                    <p class="text-sm font-semibold text-slate-900">{{ auth()->user()->name }}</p>
+                <a href="{{ route('admin.profile.edit') }}" class="group rounded-lg px-2 py-1 transition hover:bg-slate-100 dark:hover:bg-slate-800" title="Buka Profil Saya">
+                    <p class="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:group-hover:text-indigo-300">{{ auth()->user()->name }}</p>
                     <p class="text-xs text-slate-500">{{ auth()->user()->role === 'superadmin' ? 'Superadmin' : 'Admin' }}</p>
-                </div>
+                </a>
             </div>
 
             <div class="flex items-center gap-2">
