@@ -123,5 +123,5 @@ Ekspor pemilih berisi `name,identifier,token,status`. Token memakai alfabet `ABC
    ```
 3. Pasang HTTPS di depan Nginx (Traefik/Certbot) dan set `APP_URL` sesuai domain.
 4. Backup volume `db_data` sebelum dan sesudah hari pemungutan.
-5. Kapasitas: pool PHP-FPM 80 worker (`docker/php/www.conf`) + Redis session/cache + cache hasil 2–3 detik dirancang untuk 300–400+ pemilih bersamaan.
+5. Kapasitas: pool PHP-FPM 64 worker (`docker/php/www.conf`) + Redis session/cache + cache kandidat & hasil dirancang untuk 300–400+ pemilih bersamaan.
 6. `throttle:voter-login` membatasi per kombinasi `IP + token` (10/menit) dengan batas tinggi per IP (1000/menit), sehingga 300–400 pemilih di balik satu NAT (WiFi kantor) tetap dapat login bersamaan tanpa terkena 429.
