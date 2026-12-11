@@ -23,7 +23,7 @@ if ! grep -q '^APP_KEY=base64' .env; then
     php artisan key:generate --force
 fi
 
-php artisan storage:link --relative >/dev/null 2>&1 || php artisan storage:link >/dev/null 2>&1 || true
+php artisan storage:link >/dev/null 2>&1 || true
 
 if [ ! -f public/build/manifest.json ]; then
     [ -x node_modules/.bin/vite ] || npm install --no-audit --no-fund
