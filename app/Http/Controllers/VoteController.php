@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Candidate;
+use App\Models\ElectionSetting;
+use App\Models\User;
+use App\Models\Vote;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class VoteController extends Controller
+{
+    public function index(Request $request): View|RedirectResponse
+    {
+        $voter = $request->user();
+        $settings = ElectionSetting::current();
+
+        if ($voter->hasVotedIn($settings)) {
+            return redirect()->route('vote.done');
+        }
+
+        $state = $settings->state();
+
+        if ($state !== 'open') {
+            return view('vote.status', compact('settings', 'state'));
+        }
+
+        $candidates = Candidate::query()
+            ->where('election_id', $settings->id)
+            ->orderBy('candidate_number')
+            ->get();
+
+        return view('vote.index', compact('candidates', 'settings'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $settings = ElectionSetting::current();
+
+        $data = $request->validate([
+            'candidate_id' => [
+                'required', 'integer',
+                Rule::exists('candidates', 'id')->where('election_id', $settings->id),
+            ],
+        ], [], [
+            'candidate_id' => 'kandidat',
+        ]);
+
+        $outcome = DB::transaction(function () use ($request, $data) {
+            /** @var User $voter */
+            $voter = User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $election = ElectionSetting::currentFresh();
+
+            if ($voter->hasVotedIn($election)) {
+                return 'voted';
+            }
+
+            if (! $election->isOpen()) {
+                return 'closed';
+            }
+
+            $candidate = Candidate::query()
+                ->whereKey($data['candidate_id'])
+                ->where('election_id', $election->id)
+                ->first();
+
+            if ($candidate === null) {
+                return 'closed';
+            }
+
+            Vote::create([
+                'election_id' => $election->id,
+                'candidate_id' => $candidate->id,
+            ]);
+
+            // Kunci unik (election_id, user_id) mencegah suara ganda meski permintaan berulang.
+            $voter->elections()->attach($election->id, ['voted_at' => now()]);
+
+            return 'ok';
+        });
+
+        return match ($outcome) {
+            'ok' => redirect()->route('vote.done')
+                ->with('status', 'Terima kasih. Suara Anda telah tercatat.'),
+            'voted' => redirect()->route('vote.done')
+                ->with('status', 'Anda sudah menggunakan hak pilih.'),
+            default => redirect()->route('vote.index')
+                ->withErrors(['vote' => 'Pemungutan suara sedang tidak dibuka.']),
+        };
+    }
+
+    public function done(Request $request): View|RedirectResponse
+    {
+        $voter = $request->user();
+        $settings = ElectionSetting::current();
+        $votedAt = $voter->votedAtIn($settings);
+
+        if ($votedAt === null) {
+            return redirect()->route('vote.index');
+        }
+
+        return view('vote.done', [
+            'settings' => $settings,
+            'votedAt' => $votedAt,
+            'showResults' => $settings->show_live_results,
+        ]);
+    }
+}
