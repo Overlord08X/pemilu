@@ -1,3 +1,6 @@
+// Daftarkan aset statis agar dibundle dan di-fingerprint oleh Vite.
+import.meta.glob(['../assets/**']);
+
 // Konfirmasi bawaan untuk aksi destruktif yang memakai atribut data-confirm.
 document.addEventListener('submit', (event) => {
     const message = event.target.dataset?.confirm;
