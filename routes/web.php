@@ -13,16 +13,29 @@ use App\Http\Controllers\Superadmin\AuditLogController;
 use App\Http\Controllers\Superadmin\ElectionSettingController;
 use App\Http\Controllers\Superadmin\ReportController;
 use App\Http\Controllers\VoteController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', [VoterLoginController::class, 'show'])->name('home');
 
 Route::get('/login', fn () => redirect()->route('home'))->name('login');
 
-Route::get('/dashboard', PublicResultsController::class)->name('public.dashboard');
-Route::get('/dashboard/statistik', [PublicResultsController::class, 'stats'])->name('public.dashboard.stats');
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    ValidateCsrfToken::class,
+])->group(function () {
+    Route::get('/dashboard', PublicResultsController::class)->name('public.dashboard');
+    Route::get('/dashboard/statistik', [PublicResultsController::class, 'stats'])->name('public.dashboard.stats');
+});
 
 Route::middleware('guest')->group(function () {
     Route::post('/login', [VoterLoginController::class, 'login'])
