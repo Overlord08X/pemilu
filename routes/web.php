@@ -1,0 +1,81 @@
+<?php
+
+use App\Http\Controllers\Admin\CandidateController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\VoterController;
+use App\Http\Controllers\Auth\StaffLoginController;
+use App\Http\Controllers\Auth\VoterLoginController;
+use App\Http\Controllers\ResultsController;
+use App\Http\Controllers\PublicResultsController;
+use App\Http\Controllers\Superadmin\AdminController;
+use App\Http\Controllers\Superadmin\AuditLogController;
+use App\Http\Controllers\Superadmin\ElectionSettingController;
+use App\Http\Controllers\Superadmin\ReportController;
+use App\Http\Controllers\VoteController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [VoterLoginController::class, 'show'])->name('home');
+
+Route::get('/login', fn () => redirect()->route('home'))->name('login');
+
+Route::get('/dashboard', PublicResultsController::class)->name('public.dashboard');
+Route::get('/dashboard/statistik', [PublicResultsController::class, 'stats'])->name('public.dashboard.stats');
+
+Route::middleware('guest')->group(function () {
+    Route::post('/login', [VoterLoginController::class, 'login'])
+        ->middleware('throttle:voter-login')
+        ->name('login.attempt');
+
+    Route::get('/admin/login', [StaffLoginController::class, 'show'])->name('staff.login');
+    Route::post('/admin/login', [StaffLoginController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('staff.login.attempt');
+});
+
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login');
+})->middleware('auth')->name('logout');
+
+Route::middleware(['auth', 'role:user'])->group(function () {
+    Route::get('/vote', [VoteController::class, 'index'])->name('vote.index');
+    Route::post('/vote', [VoteController::class, 'store'])->name('vote.store');
+    Route::get('/vote/selesai', [VoteController::class, 'done'])->name('vote.done');
+});
+
+Route::middleware('auth')->get('/hasil', ResultsController::class)->name('results');
+
+Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/statistik', [DashboardController::class, 'stats'])->name('dashboard.stats');
+
+    Route::resource('candidates', CandidateController::class)->except('show');
+
+    Route::get('/voters', [VoterController::class, 'index'])->name('voters.index');
+    Route::get('/voters/create', [VoterController::class, 'create'])->name('voters.create');
+    Route::post('/voters', [VoterController::class, 'store'])->name('voters.store');
+    Route::get('/voters/import', [VoterController::class, 'importForm'])->name('voters.import');
+    Route::post('/voters/import', [VoterController::class, 'import'])->name('voters.import.store');
+    Route::get('/voters/export', [VoterController::class, 'export'])->name('voters.export');
+    Route::patch('/voters/{voter}/reset', [VoterController::class, 'resetStatus'])->name('voters.reset');
+});
+
+Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::resource('admins', AdminController::class)->except('show');
+
+    Route::get('/pengaturan', [ElectionSettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/pengaturan', [ElectionSettingController::class, 'update'])->name('settings.update');
+    Route::post('/pemilihan', [ElectionSettingController::class, 'store'])->name('elections.store');
+    Route::patch('/pemilihan/{election}/aktifkan', [ElectionSettingController::class, 'activate'])->name('elections.activate');
+    Route::delete('/pemilihan/{election}', [ElectionSettingController::class, 'destroy'])->name('elections.destroy');
+    Route::post('/reset-data', [ElectionSettingController::class, 'resetData'])->name('reset');
+
+    Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+    Route::get('/laporan', [ReportController::class, 'index'])->name('report.index');
+    Route::get('/laporan/csv', [ReportController::class, 'csv'])->name('report.csv');
+});
