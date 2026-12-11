@@ -475,8 +475,8 @@ docker compose exec app php artisan db:seed
 
 | Peran | Email | Password |
 |---|---|---|
-| Superadmin | `superadmin@kantor.test` | `password` |
-| Admin | `admin@kantor.test` | `password` |
+| Superadmin | `superadmin@pemilu.tech` | `password` |
+| Admin | `admin@pemilu.tech` | `password` |
 
 > ⚠️ **Ganti password default sebelum digunakan di lingkungan produksi.**
 

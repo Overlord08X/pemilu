@@ -60,8 +60,8 @@ Kredensial phpMyAdmin: server `db`, user `evoting`, password `secret` (root: `ro
 
 | Peran | Email | Kata sandi |
 |---|---|---|
-| Superadmin | `superadmin@kantor.test` | `password` |
-| Admin | `admin@kantor.test` | `password` |
+| Superadmin | `superadmin@pemilu.tech` | `password` |
+| Admin | `admin@pemilu.tech` | `password` |
 
 10 token pemilih contoh (`KRY001`–`KRY010`) dicetak oleh seeder:
 
