@@ -12,12 +12,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(
-            ['email' => 'superadmin@kantor.test'],
+            ['email' => 'superadmin@pemilu.tech'],
             ['name' => 'Super Admin', 'password' => 'password', 'role' => User::ROLE_SUPERADMIN]
         );
 
         User::firstOrCreate(
-            ['email' => 'admin@kantor.test'],
+            ['email' => 'admin@pemilu.tech'],
             ['name' => 'Admin Kantor', 'password' => 'password', 'role' => User::ROLE_ADMIN]
         );
 
@@ -93,7 +93,7 @@ class DatabaseSeeder extends Seeder
 
         if ($this->command) {
             $this->command->newLine();
-            $this->command->info('Akun staf: superadmin@kantor.test / password, admin@kantor.test / password');
+            $this->command->info('Akun staf: superadmin@pemilu.tech / password, admin@pemilu.tech / password');
             $this->command->info('Token pemilih untuk pengujian:');
             $this->command->table(['Nama', 'Identifier', 'Token'], $rows);
         }

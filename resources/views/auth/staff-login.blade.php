@@ -11,7 +11,7 @@
             <label for="email" class="label">Email</label>
             <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
                    autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
-                   enterkeyhint="next" class="input" placeholder="admin@kantor.test">
+                   enterkeyhint="next" class="input" placeholder="admin@pemilu.tech">
         </div>
 
         <div>
