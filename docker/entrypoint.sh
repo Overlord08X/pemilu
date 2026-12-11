@@ -11,12 +11,13 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-if [ ! -f vendor/autoload.php ]; then
+if [ ! -f vendor/autoload.php ] || ! cmp -s composer.lock vendor/.composer.lock 2>/dev/null; then
     if [ "${APP_ENV:-local}" = "production" ]; then
-        composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+        composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader --classmap-authoritative
     else
         composer install --no-interaction --prefer-dist --no-progress
     fi
+    cp composer.lock vendor/.composer.lock
 fi
 
 if ! grep -q '^APP_KEY=base64' .env; then

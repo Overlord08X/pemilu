@@ -14,11 +14,11 @@ www.{$APP_DOMAIN} {
         -Server
     }
 
-    reverse_proxy nginx:80 {
+    reverse_proxy {$UPSTREAM_ADDR:nginx:80} {
         header_up X-Real-IP {remote_host}
         transport http {
             keepalive 2m
-            keepalive_idle_conns 128
+            keepalive_idle_conns 256
         }
     }
 }

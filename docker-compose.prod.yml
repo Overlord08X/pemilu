@@ -11,19 +11,18 @@ services:
       PHP_OPCACHE_REVALIDATE_FREQ: "60"
 
   nginx:
-    ports: !override []
+    ports: !override
+      - "127.0.0.1:8081:80"
 
   caddy:
     image: caddy:2-alpine
     container_name: evoting-caddy
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+    network_mode: host
     environment:
       APP_DOMAIN: ${APP_DOMAIN:-pemilu.tech}
       ACME_EMAIL: ${ACME_EMAIL:-raihanzk0123@gmail.com}
+      UPSTREAM_ADDR: 127.0.0.1:8081
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
