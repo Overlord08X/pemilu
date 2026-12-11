@@ -11,8 +11,25 @@ services:
       PHP_OPCACHE_REVALIDATE_FREQ: "60"
 
   nginx:
-    ports: !override
-      - "${APP_PORT:-80}:80"
+    ports: !override []
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: evoting-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-pemilu.tech}
+      ACME_EMAIL: ${ACME_EMAIL:-raihanzk0123@gmail.com}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - nginx
 
   db:
     command:
@@ -26,3 +43,7 @@ services:
 
   phpmyadmin:
     profiles: ["dev"]
+
+volumes:
+  caddy_data:
+  caddy_config:
