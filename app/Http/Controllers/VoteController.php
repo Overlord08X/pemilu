@@ -29,10 +29,7 @@ class VoteController extends Controller
             return view('vote.status', compact('settings', 'state'));
         }
 
-        $candidates = Candidate::query()
-            ->where('election_id', $settings->id)
-            ->orderBy('candidate_number')
-            ->get();
+        $candidates = Candidate::cachedForElection($settings->id);
 
         return view('vote.index', compact('candidates', 'settings'));
     }
