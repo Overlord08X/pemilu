@@ -117,11 +117,11 @@ Ekspor pemilih berisi `name,identifier,token,status`. Token memakai alfabet `ABC
 ## Catatan produksi
 
 1. Ganti semua kata sandi contoh dan `MYSQL_ROOT_PASSWORD`/`DB_PASSWORD`.
-2. Jalankan stack produksi dengan override `docker-compose.prod.yml` (`APP_ENV=production`, `APP_DEBUG=false`, Redis session/cache, OPcache tanpa timestamp check, Nginx port 80, MySQL tuned, phpMyAdmin dinonaktifkan):
+2. Jalankan stack produksi dengan override `docker-compose.prod.yml` (`APP_ENV=production`, `APP_DEBUG=false`, Redis session/cache, OPcache tanpa timestamp check, Caddy HTTPS otomatis untuk `APP_DOMAIN`, MySQL tuned, phpMyAdmin dinonaktifkan):
    ```bash
    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
    ```
-3. Pasang HTTPS di depan Nginx (Traefik/Certbot) dan set `APP_URL` sesuai domain.
+3. Set `APP_URL=https://domain-anda`, `APP_DOMAIN=domain-anda`, `ACME_EMAIL=email-anda`, dan `SESSION_SECURE_COOKIE=true` di `.env` — Caddy otomatis menerbitkan dan memperbarui sertifikat SSL Let's Encrypt serta mengaktifkan HTTP/2 & HTTP/3.
 4. Backup volume `db_data` sebelum dan sesudah hari pemungutan.
 5. Kapasitas: pool PHP-FPM 64 worker (`docker/php/www.conf`) + Redis session/cache + cache kandidat & hasil dirancang untuk 300–400+ pemilih bersamaan.
 6. `throttle:voter-login` membatasi per kombinasi `IP + token` (10/menit) dengan batas tinggi per IP (1000/menit), sehingga 300–400 pemilih di balik satu NAT (WiFi kantor) tetap dapat login bersamaan tanpa terkena 429.

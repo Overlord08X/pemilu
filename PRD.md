@@ -71,7 +71,8 @@ E-Voting Kantor dibangun sebagai aplikasi web server-rendered berbasis Laravel y
 | Service | Image | Port | Fungsi |
 |---|---|---|---|
 | `app` | PHP 8.3-FPM + `phpredis` | 9000 (internal) | Aplikasi Laravel |
-| `nginx` | nginx:1.27-alpine | 80 (prod) / 8000 (dev) | Reverse proxy & static cache |
+| `caddy` | caddy:2-alpine | 80, 443 (prod) | Terminasi TLS / HTTPS otomatis (Let's Encrypt) & HTTP/3 |
+| `nginx` | nginx:1.27-alpine | internal (prod) / 8000 (dev) | Web server FastCGI & static cache |
 | `db` | mysql:8.0 | 3306 (internal) | Database transaksi & data utama |
 | `redis` | redis:7-alpine | 6379 (internal) | Session, cache, dan rate limiter |
 | `phpmyadmin` | phpmyadmin:5 | 127.0.0.1:8080 (dev) | DB management (nonaktif di prod) |
