@@ -11,8 +11,11 @@ services:
       PHP_OPCACHE_REVALIDATE_FREQ: "60"
 
   nginx:
-    ports: !override
-      - "127.0.0.1:8081:80"
+    ports: !override []
+    networks:
+      default: {}
+      edge:
+        ipv4_address: 172.29.0.10
 
   caddy:
     image: caddy:2-alpine
@@ -22,7 +25,7 @@ services:
     environment:
       APP_DOMAIN: ${APP_DOMAIN:-pemilu.tech}
       ACME_EMAIL: ${ACME_EMAIL:-raihanzk0123@gmail.com}
-      UPSTREAM_ADDR: 127.0.0.1:8081
+      UPSTREAM_ADDR: 172.29.0.10:80
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -42,6 +45,12 @@ services:
 
   phpmyadmin:
     profiles: ["dev"]
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
 
 volumes:
   caddy_data:
