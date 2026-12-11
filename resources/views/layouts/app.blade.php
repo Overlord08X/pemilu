@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4338ca">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <title>@yield('title', 'Panel Admin') &middot; {{ config('app.name') }}</title>
     @include('partials.theme-script')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -14,7 +16,9 @@
     <aside id="sidebar"
            class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 py-5 transition-transform duration-200 lg:static lg:translate-x-0">
         <div class="mb-6 flex items-center gap-2.5 px-2">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-600/30">EV</span>
+            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
+                 alt="Logo {{ config('app.name') }}"
+                 class="h-10 w-10 shrink-0 rounded-full bg-white object-contain shadow-sm ring-1 ring-slate-900/10 dark:ring-white/15">
             <div class="leading-tight">
                 <p class="text-sm font-bold text-slate-900">{{ config('app.name') }}</p>
                 <p class="text-xs text-slate-500">Panel Pengelola</p>

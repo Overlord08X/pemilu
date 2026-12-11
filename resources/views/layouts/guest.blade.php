@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4338ca">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <title>@yield('title', 'Masuk') &middot; {{ config('app.name') }}</title>
     @include('partials.theme-script')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -23,9 +25,9 @@
 
     <div class="relative w-full max-w-md">
         <div class="mb-6 text-center">
-            <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-black tracking-tight text-white shadow-lg shadow-indigo-600/30 ring-1 ring-indigo-500/20 dark:bg-white/10 dark:ring-white/20 dark:shadow-none dark:backdrop-blur">
-                EV
-            </span>
+            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
+                 alt="Logo {{ config('app.name') }}"
+                 class="mx-auto mb-4 h-20 w-20 rounded-full bg-white object-contain shadow-lg shadow-indigo-600/15 ring-1 ring-slate-900/10 dark:shadow-black/40 dark:ring-white/20">
             <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">{{ config('app.name') }}</h1>
             <p class="mx-auto mt-1.5 max-w-sm text-sm text-slate-500 dark:text-indigo-200">@yield('subtitle', 'Pemilihan daring yang aman dan rahasia.')</p>
         </div>

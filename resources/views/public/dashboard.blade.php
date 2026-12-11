@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#020617">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <title>Hasil Pemilihan &middot; {{ $settings->election_title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.theme-script')
@@ -22,13 +24,18 @@
 
 <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:py-10">
     <header class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
-        <div class="min-w-0">
-            <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-400">Hasil Pemilihan</p>
-            <h1 class="mt-2 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{{ $settings->election_title }}</h1>
-            <p class="mt-2 text-sm text-slate-400">
-                {{ $settings->start_time->translatedFormat('d F Y, H:i') }} &ndash;
-                {{ $settings->end_time->translatedFormat('d F Y, H:i') }} WIB
-            </p>
+        <div class="flex min-w-0 items-center gap-4">
+            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
+                 alt="Logo {{ config('app.name') }}"
+                 class="h-14 w-14 shrink-0 rounded-full bg-white object-contain shadow-lg ring-2 ring-white/15 sm:h-16 sm:w-16">
+            <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-400">Hasil Pemilihan</p>
+                <h1 class="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{{ $settings->election_title }}</h1>
+                <p class="mt-2 text-sm text-slate-400">
+                    {{ $settings->start_time->translatedFormat('d F Y, H:i') }} &ndash;
+                    {{ $settings->end_time->translatedFormat('d F Y, H:i') }} WIB
+                </p>
+            </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

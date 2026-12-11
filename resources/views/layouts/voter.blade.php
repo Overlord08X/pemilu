@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4338ca">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <title>@yield('title', 'E-Voting') &middot; {{ config('app.name') }}</title>
     @include('partials.theme-script')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -12,9 +14,14 @@
 <body class="min-h-full bg-slate-100">
 <div class="min-h-dvh bg-gradient-to-b from-indigo-600 via-indigo-600 to-slate-100 pb-10">
     <header class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-4 pt-5 sm:px-6">
-        <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.25em] text-indigo-200">E-Voting</p>
-            <h1 class="text-[15px] font-bold leading-snug text-white sm:text-base">{{ $settings->election_title ?? config('app.name') }}</h1>
+        <div class="flex min-w-0 items-center gap-3">
+            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
+                 alt="Logo {{ config('app.name') }}"
+                 class="h-11 w-11 shrink-0 rounded-full bg-white object-contain shadow-md ring-2 ring-white/25">
+            <div class="min-w-0">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.25em] text-indigo-200">E-Voting</p>
+                <h1 class="text-[15px] font-bold leading-snug text-white sm:text-base">{{ $settings->election_title ?? config('app.name') }}</h1>
+            </div>
         </div>
         @auth
             <div class="flex shrink-0 items-center gap-2">
