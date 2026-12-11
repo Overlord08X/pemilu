@@ -396,6 +396,8 @@ Login admin (/admin/login)
 |---|---|---|
 | `/admin` | GET | Dasbor monitoring real-time |
 | `/admin/statistik` | GET | JSON API polling dasbor |
+| `/admin/profil` | GET/PUT | Profil akun staf & ubah kata sandi |
+| `/admin/profil/kata-sandi` | PUT | Perbarui kata sandi staf (admin & superadmin) |
 | `/admin/candidates` | CRUD | Manajemen pasangan calon |
 | `/admin/voters` | GET | Daftar pemilih + filter + search |
 | `/admin/voters/create` | GET/POST | Tambah pemilih manual |
@@ -408,6 +410,7 @@ Login admin (/admin/login)
 | Route | Method | Deskripsi |
 |---|---|---|
 | `/superadmin/admins` | CRUD | Manajemen akun admin |
+| `/superadmin/admins/{id}/reset-password` | PATCH | Reset kata sandi admin menjadi `123456` |
 | `/superadmin/pengaturan` | GET/PUT | Konfigurasi pemilihan aktif |
 | `/superadmin/pemilihan` | POST | Buat pemilihan baru |
 | `/superadmin/pemilihan/{id}/aktifkan` | PATCH | Aktifkan satu pemilihan |

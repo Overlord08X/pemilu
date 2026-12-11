@@ -86,8 +86,8 @@ docker compose down -v                                     # hapus juga volume D
 
 ## Struktur fitur
 
-- **Superadmin** (`/superadmin`): CRUD admin, konfigurasi pemilihan + tombol darurat aktif/nonaktif, publikasi hasil, audit log, laporan cetak/CSV, reset data (verifikasi kata sandi).
-- **Admin** (`/admin`): CRUD kandidat + upload foto, CRUD/import/export pemilih, reset status pemilih, dashboard monitoring live (polling 10 detik).
+- **Superadmin** (`/superadmin`): CRUD admin & reset kata sandi admin ke `123456`, konfigurasi pemilihan + tombol darurat aktif/nonaktif, publikasi hasil, audit log, laporan cetak/CSV, reset data (verifikasi kata sandi).
+- **Admin** (`/admin`): CRUD kandidat + upload foto, CRUD/import/export pemilih, reset status pemilih, dashboard monitoring live (polling 10 detik), serta halaman **Profil Saya** (`/admin/profil`) untuk ubah nama, email, dan kata sandi (berlaku untuk Admin & Superadmin).
 - **Multi-pemilihan**: setiap pemilihan (mis. Ketua, lalu Sekretaris) punya kandidat, suara, dan status partisipasi sendiri. Hanya satu yang aktif pada satu waktu; pemilihan lama tetap tersimpan sebagai arsip dan bisa dilihat di laporan (`?election_id=`). Halaman Kandidat menerima `?election_id=` sehingga kandidat bisa disiapkan sebelum pemilihan diaktifkan.
 - **Pemilih** (`/` lalu `/vote`): login token 8 karakter (`throttle:voter-login`), bilik suara mobile-first, konfirmasi modal, bukti memilih, hasil sementara.
 - **Publik** (`/dashboard`): layar hasil real-time tanpa login — suara masuk, persentase per kandidat, dan partisipasi; polling 10 detik dan mengikuti tombol publikasi hasil dari superadmin.
