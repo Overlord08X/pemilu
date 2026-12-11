@@ -107,6 +107,18 @@ class AdminController extends Controller
             ->with('status', 'Akun admin berhasil dihapus.');
     }
 
+    public function resetPassword(User $admin): RedirectResponse
+    {
+        $this->ensureAdmin($admin);
+
+        $admin->password = '123456';
+        $admin->save();
+
+        AuditLog::record('admin.reset_password', "Mereset kata sandi akun admin {$admin->email} ke kata sandi default.");
+
+        return back()->with('status', "Kata sandi admin {$admin->email} berhasil direset menjadi 123456.");
+    }
+
     private function ensureAdmin(User $user): void
     {
         abort_unless($user->role === User::ROLE_ADMIN, 404);
