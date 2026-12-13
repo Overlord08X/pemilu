@@ -38,7 +38,7 @@
                             <td class="table-td font-bold text-slate-900">{{ $candidate->candidate_number }}</td>
                             <td class="table-td">
                                 @if ($candidate->photoUrl())
-                                    <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="h-10 w-10 rounded-lg object-cover">
+                                    <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}" class="h-10 w-10 rounded-lg object-cover object-[50%_38%]">
                                 @else
                                     <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-500">
                                         {{ $candidate->candidate_number }}

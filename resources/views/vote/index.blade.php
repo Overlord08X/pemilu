@@ -20,7 +20,7 @@
             <article class="card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
                 @if ($candidate->photoUrl())
                     <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->label() }}"
-                         class="aspect-[16/10] w-full bg-slate-100 object-cover" loading="lazy" decoding="async">
+                         class="aspect-[16/10] w-full bg-slate-100 object-cover object-[50%_38%]" loading="lazy" decoding="async">
                 @else
                     <div class="flex aspect-[3/1] w-full items-center justify-center bg-gradient-to-br from-indigo-500 to-indigo-700 text-3xl font-bold text-white sm:aspect-[16/10] sm:text-4xl">
                         {{ $candidate->candidate_number }}
