@@ -41,10 +41,6 @@ services:
 
   nginx:
     ports: !override []
-    networks:
-      default: {}
-      edge:
-        ipv4_address: 172.29.0.10
 
   caddy:
     image: caddy:2-alpine
@@ -74,12 +70,6 @@ services:
 
   phpmyadmin:
     profiles: ["dev"]
-
-networks:
-  edge:
-    ipam:
-      config:
-        - subnet: 172.29.0.0/24
 
 volumes:
   caddy_data:
