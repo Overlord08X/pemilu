@@ -62,7 +62,7 @@
                    class="input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
             @if ($candidate->photoUrl())
                 <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}"
-                     class="mt-3 h-24 w-24 rounded-lg object-cover object-[50%_38%]">
+                     class="mt-3 h-24 w-24 rounded-lg object-cover object-[50%_25%]">
             @endif
         </div>
 
