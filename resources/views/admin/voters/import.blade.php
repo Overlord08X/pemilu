@@ -20,12 +20,12 @@
 
         <div class="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">
             <p class="font-semibold text-slate-800">Format berkas</p>
-            <p class="mt-1">Baris pertama harus berisi header <code class="font-mono">name,identifier</code>.</p>
-            <pre class="mt-2 overflow-x-auto rounded bg-white p-3 font-mono text-xs text-slate-700">name,identifier
-Ahmad Fauzi,KRY011
-Bella Anjani,KRY012</pre>
+            <p class="mt-1">Baris pertama harus berisi header <code class="font-mono">name,email</code> (mendukung pemisah koma atau titik koma).</p>
+            <pre class="mt-2 overflow-x-auto rounded bg-white p-3 font-mono text-xs text-slate-700">name,email
+Annisa Luthfi Aulia,aluthfiaulia14@gmail.com
+Adrian Al Zahran Siregar,adrianalzahran@gmail.com</pre>
             <p class="mt-2 text-xs text-slate-500">
-                Baris dengan identifier kosong atau duplikat akan dilewati dan dilaporkan pada ringkasan impor.
+                Baris dengan email kosong, tidak valid, atau duplikat akan dilewati dan dilaporkan pada ringkasan impor.
             </p>
         </div>
 

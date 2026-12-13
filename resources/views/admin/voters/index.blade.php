@@ -7,7 +7,7 @@
         <div>
             <h1 class="text-xl font-bold text-slate-900">Manajemen Pemilih</h1>
             <p class="text-sm text-slate-500">
-                Kelola data pemilih dan distribusikan token. Status mengacu pada pemilihan
+                Kelola data pemilih dan distribusikan token ({{ number_format($voters->total(), 0, ',', '.') }} pemilih). Status mengacu pada pemilihan
                 <span class="font-semibold text-slate-700">{{ $election->election_title }}</span>.
             </p>
         </div>
@@ -22,7 +22,7 @@
         <div class="flex-1">
             <label for="search" class="label">Cari</label>
             <input id="search" name="search" value="{{ $search }}" class="input"
-                   placeholder="Nama atau NIP/ID Karyawan">
+                   placeholder="Nama atau Email">
         </div>
         <div class="sm:w-48">
             <label for="status" class="label">Status</label>
@@ -44,7 +44,7 @@
                 <thead class="bg-slate-50">
                     <tr>
                         <th scope="col" class="table-th">Nama</th>
-                        <th scope="col" class="table-th">NIP / ID Karyawan</th>
+                        <th scope="col" class="table-th">Email</th>
                         <th scope="col" class="table-th">Token</th>
                         <th scope="col" class="table-th">Status</th>
                         <th scope="col" class="table-th text-right">Aksi</th>
@@ -52,6 +52,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white">
                     @forelse ($voters as $voter)
+                        @php($hasVoted = in_array($voter->id, $votedIds, true))
                         <tr>
                             <td class="table-td font-semibold text-slate-900">{{ $voter->name }}</td>
                             <td class="table-td">{{ $voter->identifier ?: '-' }}</td>
@@ -59,20 +60,29 @@
                                 <code class="rounded bg-slate-100 px-2 py-1 text-xs font-bold tracking-widest text-slate-800">{{ $voter->token }}</code>
                             </td>
                             <td class="table-td">
-                                @if (in_array($voter->id, $votedIds, true))
+                                @if ($hasVoted)
                                     <span class="badge bg-emerald-100 text-emerald-700">Sudah Memilih</span>
                                 @else
                                     <span class="badge bg-amber-100 text-amber-700">Belum Memilih</span>
                                 @endif
                             </td>
                             <td class="table-td">
-                                <div class="flex justify-end">
+                                <div class="flex flex-wrap justify-end gap-1.5">
+                                    <a href="{{ route('admin.voters.edit', $voter) }}" class="btn-secondary btn-sm">Ubah</a>
                                     <form method="POST" action="{{ route('admin.voters.reset', $voter) }}"
                                           data-confirm="Atur ulang status pemilih {{ $voter->name }}? Pemilih akan dapat memilih kembali. Catatan: suara sebelumnya tidak dapat dihapus karena bersifat anonim — gunakan fitur 'Atur Ulang Data Pemilihan' di Pengaturan jika ingin menghapus seluruh suara.">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="btn-secondary btn-sm" @disabled(! in_array($voter->id, $votedIds, true))>
+                                        <button type="submit" class="btn-secondary btn-sm" @disabled(! $hasVoted)>
                                             Atur Ulang Status
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.voters.destroy', $voter) }}"
+                                          data-confirm="Hapus pemilih {{ $voter->name }}? Tindakan ini tidak dapat dibatalkan.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-danger btn-sm" @disabled($hasVoted)>
+                                            Hapus
                                         </button>
                                     </form>
                                 </div>

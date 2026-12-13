@@ -77,6 +77,9 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::get('/voters', [VoterController::class, 'index'])->name('voters.index');
     Route::get('/voters/create', [VoterController::class, 'create'])->name('voters.create');
     Route::post('/voters', [VoterController::class, 'store'])->name('voters.store');
+    Route::get('/voters/{voter}/edit', [VoterController::class, 'edit'])->name('voters.edit');
+    Route::put('/voters/{voter}', [VoterController::class, 'update'])->name('voters.update');
+    Route::delete('/voters/{voter}', [VoterController::class, 'destroy'])->name('voters.destroy');
     Route::get('/voters/import', [VoterController::class, 'importForm'])->name('voters.import');
     Route::post('/voters/import', [VoterController::class, 'import'])->name('voters.import.store');
     Route::get('/voters/export', [VoterController::class, 'export'])->name('voters.export');

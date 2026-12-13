@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -54,22 +55,16 @@ class VoterController extends Controller
 
     public function create(): View
     {
-        return view('admin.voters.create');
+        return view('admin.voters.form', ['voter' => new User]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'identifier' => ['nullable', 'string', 'max:100', 'unique:users,identifier'],
-        ], [], [
-            'name' => 'nama',
-            'identifier' => 'NIP/ID Karyawan',
-        ]);
+        $data = $this->validated($request);
 
         $voter = User::create([
             'name' => $data['name'],
-            'identifier' => $data['identifier'] ?? null,
+            'identifier' => $data['identifier'],
             'role' => User::ROLE_USER,
             'token' => User::generateToken(),
         ]);
@@ -78,6 +73,49 @@ class VoterController extends Controller
 
         return redirect()->route('admin.voters.index')
             ->with('status', "Pemilih ditambahkan. Token: {$voter->token}");
+    }
+
+    public function edit(User $voter): View
+    {
+        abort_unless($voter->role === User::ROLE_USER, 404);
+
+        return view('admin.voters.form', compact('voter'));
+    }
+
+    public function update(Request $request, User $voter): RedirectResponse
+    {
+        abort_unless($voter->role === User::ROLE_USER, 404);
+
+        $data = $this->validated($request, $voter);
+
+        $voter->update([
+            'name' => $data['name'],
+            'identifier' => $data['identifier'],
+        ]);
+
+        AuditLog::record('voter.update', "Memperbarui pemilih {$this->auditLabel($voter)}.");
+
+        return redirect()->route('admin.voters.index')
+            ->with('status', "Data pemilih {$voter->name} berhasil diperbarui.");
+    }
+
+    public function destroy(User $voter): RedirectResponse
+    {
+        abort_unless($voter->role === User::ROLE_USER, 404);
+
+        if ($voter->elections()->exists()) {
+            return back()->withErrors([
+                'voter' => "Pemilih {$voter->name} sudah menggunakan hak pilih dan tidak dapat dihapus.",
+            ]);
+        }
+
+        $label = $this->auditLabel($voter);
+        $name = $voter->name;
+        $voter->delete();
+
+        AuditLog::record('voter.delete', "Menghapus pemilih {$label}.");
+
+        return back()->with('status', "Pemilih {$name} berhasil dihapus.");
     }
 
     public function importForm(): View
@@ -99,20 +137,30 @@ class VoterController extends Controller
             return back()->withErrors(['file' => 'Berkas tidak dapat dibaca.']);
         }
 
-        $header = array_map(
-            fn ($cell) => strtolower(trim((string) $cell)),
-            fgetcsv($handle) ?: []
-        );
-        $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0] ?? '');
-
-        $nameIndex = array_search('name', $header, true);
-        $identifierIndex = array_search('identifier', $header, true);
-
-        if ($nameIndex === false || $identifierIndex === false) {
+        $headerLine = fgets($handle);
+        if ($headerLine === false) {
             fclose($handle);
 
             return back()->withErrors([
-                'file' => 'Header CSV wajib berisi kolom name dan identifier.',
+                'file' => 'Header CSV wajib berisi kolom name dan email.',
+            ]);
+        }
+
+        $headerLine = preg_replace('/^\xEF\xBB\xBF/', '', $headerLine) ?? $headerLine;
+        $delimiter = (! str_contains($headerLine, ',') && str_contains($headerLine, ';')) ? ';' : ',';
+        $header = array_map(
+            fn ($cell) => strtolower(trim((string) $cell)),
+            str_getcsv($headerLine, $delimiter, '"', '\\')
+        );
+
+        $nameIndex = $this->findColumnIndex($header, ['name', 'nama']);
+        [$emailIndex, $emailColumn] = $this->resolveEmailColumn($header);
+
+        if ($nameIndex === false || $emailIndex === false) {
+            fclose($handle);
+
+            return back()->withErrors([
+                'file' => 'Header CSV wajib berisi kolom name dan email.',
             ]);
         }
 
@@ -121,58 +169,59 @@ class VoterController extends Controller
 
         // Baca semua baris dulu agar tidak melakukan query EXISTS per baris di dalam transaksi.
         $rows = [];
-        while (($row = fgetcsv($handle)) !== false) {
+        while (($row = fgetcsv($handle, 0, $delimiter, '"', '\\')) !== false) {
+            if ($row === [null] || count(array_filter($row, fn ($v) => trim((string) $v) !== '')) === 0) {
+                continue;
+            }
             $rows[] = $row;
         }
         fclose($handle);
 
-        DB::transaction(function () use ($rows, $nameIndex, $identifierIndex, &$created, &$skipped) {
-            $seen        = [];
+        DB::transaction(function () use ($rows, $nameIndex, $emailIndex, $emailColumn, &$created, &$skipped) {
+            $seen = [];
             $pendingRows = [];
 
             foreach ($rows as $row) {
-                $name       = trim((string) ($row[$nameIndex]       ?? ''));
-                $identifier = trim((string) ($row[$identifierIndex] ?? ''));
+                $name = trim((string) ($row[$nameIndex] ?? ''));
+                $email = strtolower(trim((string) ($row[$emailIndex] ?? '')));
 
-                if ($name === '' || $identifier === '') {
+                if ($name === '' || $email === '' || ($emailColumn === 'email' && filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
                     $skipped++;
                     continue;
                 }
 
-                $key = strtolower($identifier);
-
-                if (isset($seen[$key])) {
+                if (isset($seen[$email])) {
                     $skipped++;
                     continue;
                 }
 
-                $seen[$key]    = true;
-                $pendingRows[] = ['name' => $name, 'identifier' => $identifier];
+                $seen[$email] = true;
+                $pendingRows[] = ['name' => $name, 'identifier' => $email];
             }
 
-            // Satu query per chunk (500) untuk cek semua identifier yang sudah ada di DB.
-            $existingIds = [];
+            // Satu query per chunk (500) untuk cek semua email yang sudah ada di DB.
+            $existingEmails = [];
             foreach (array_chunk(array_column($pendingRows, 'identifier'), 500) as $chunk) {
                 $found = User::query()
                     ->whereIn('identifier', $chunk)
                     ->pluck('identifier');
 
-                foreach ($found as $existingId) {
-                    $existingIds[strtolower((string) $existingId)] = true;
+                foreach ($found as $existing) {
+                    $existingEmails[strtolower((string) $existing)] = true;
                 }
             }
 
             foreach ($pendingRows as $pending) {
-                if (isset($existingIds[strtolower($pending['identifier'])])) {
+                if (isset($existingEmails[$pending['identifier']])) {
                     $skipped++;
                     continue;
                 }
 
                 User::create([
-                    'name'       => $pending['name'],
+                    'name' => $pending['name'],
                     'identifier' => $pending['identifier'],
-                    'role'       => User::ROLE_USER,
-                    'token'      => User::generateToken(),
+                    'role' => User::ROLE_USER,
+                    'token' => User::generateToken(),
                 ]);
 
                 $created++;
@@ -200,7 +249,7 @@ class VoterController extends Controller
         return response()->streamDownload(function () use ($voters, $votedIds) {
             $out = fopen('php://output', 'wb');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['name', 'identifier', 'token', 'status']);
+            fputcsv($out, ['name', 'email', 'token', 'status']);
 
             foreach ($voters as $voter) {
                 fputcsv($out, [
@@ -224,8 +273,66 @@ class VoterController extends Controller
         $election = ElectionSetting::current();
         $voter->elections()->detach($election->id);
 
-        AuditLog::record('voter.reset', "Mereset status pemilih {$voter->name} ({$voter->identifier}).");
+        AuditLog::record('voter.reset', "Mereset status pemilih {$this->auditLabel($voter)}.");
 
         return back()->with('status', "Status pemilih {$voter->name} berhasil direset.");
+    }
+
+    private function validated(Request $request, ?User $voter = null): array
+    {
+        $rawEmail = $request->input('identifier');
+        $normalizedEmail = filled($rawEmail) ? strtolower(trim((string) $rawEmail)) : null;
+        $request->merge(['identifier' => $normalizedEmail]);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'identifier' => [
+                'nullable',
+                'email',
+                'max:190',
+                Rule::unique('users', 'identifier')->ignore($voter?->id),
+            ],
+        ], [], [
+            'name' => 'nama',
+            'identifier' => 'email',
+        ]);
+
+        $data['name'] = trim($data['name']);
+
+        return $data;
+    }
+
+    private function auditLabel(User $voter): string
+    {
+        return $voter->identifier ? "{$voter->name} ({$voter->identifier})" : $voter->name;
+    }
+
+    private function findColumnIndex(array $header, array $candidates): int|false
+    {
+        foreach ($candidates as $candidate) {
+            $index = array_search($candidate, $header, true);
+            if ($index !== false) {
+                return $index;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Mendukung header `email` maupun `identifier` lama agar impor tetap kompatibel.
+     *
+     * @return array{0: int|false, 1: 'email'|'identifier'|null}
+     */
+    private function resolveEmailColumn(array $header): array
+    {
+        $emailIndex = $this->findColumnIndex($header, ['email', 'surel']);
+        if ($emailIndex !== false) {
+            return [$emailIndex, 'email'];
+        }
+
+        $identifierIndex = $this->findColumnIndex($header, ['identifier']);
+
+        return $identifierIndex !== false ? [$identifierIndex, 'identifier'] : [false, null];
     }
 }

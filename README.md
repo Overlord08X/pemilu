@@ -95,15 +95,15 @@ docker compose down -v                                     # hapus juga volume D
 
 ## Format CSV
 
-Impor pemilih — header wajib `name,identifier`:
+Impor pemilih — header wajib `name,email` (kolom `identifier` lama tetap didukung):
 
 ```csv
-name,identifier
-Ahmad Fauzi,KRY011
-Bella Anjani,KRY012
+name,email
+Annisa Luthfi Aulia,aluthfiaulia14@gmail.com
+Adrian Al Zahran Siregar,adrianalzahran@gmail.com
 ```
 
-Ekspor pemilih berisi `name,identifier,token,status`. Token memakai alfabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (tanpa `0`, `O`, `1`, `I`) dan dicek unik saat dibuat.
+Ekspor pemilih berisi `name,email,token,status`. Token memakai alfabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (tanpa `0`, `O`, `1`, `I`) dan dicek unik saat dibuat.
 
 ## Alur keamanan
 
