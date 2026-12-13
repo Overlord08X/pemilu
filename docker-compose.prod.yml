@@ -10,6 +10,35 @@ services:
       PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"
       PHP_OPCACHE_REVALIDATE_FREQ: "60"
 
+  queue:
+    environment:
+      SKIP_BOOT_TASKS: "1"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      LOG_CHANNEL: daily
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "0"
+      PHP_OPCACHE_REVALIDATE_FREQ: "60"
+
+  mail:
+    build:
+      context: ./docker/mail
+      dockerfile: Dockerfile
+    container_name: evoting-mail
+    restart: unless-stopped
+    hostname: mail.${APP_DOMAIN:-pemilu.tech}
+    environment:
+      MAIL_DOMAIN: ${APP_DOMAIN:-pemilu.tech}
+      MAIL_HOSTNAME: mail.${APP_DOMAIN:-pemilu.tech}
+      DKIM_SELECTOR: default
+      TZ: ${APP_TIMEZONE:-Asia/Jakarta}
+    volumes:
+      - ./docker/mail/keys:/etc/opendkim/keys
+    expose:
+      - "25"
+
   nginx:
     ports: !override []
     networks:

@@ -7,6 +7,13 @@ export HOME=/home/laravel
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
          storage/logs storage/app/public bootstrap/cache
 
+if [ "${SKIP_BOOT_TASKS:-0}" = "1" ]; then
+    while [ ! -f vendor/autoload.php ] || [ ! -f .env ]; do
+        sleep 2
+    done
+    exec "$@"
+fi
+
 if [ ! -f .env ]; then
     cp .env.example .env
 fi

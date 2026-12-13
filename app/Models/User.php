@@ -29,6 +29,7 @@ class User extends Authenticatable
         'email',
         'password',
         'token',
+        'token_sent_at',
         'role',
     ];
 
@@ -41,6 +42,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'token_sent_at' => 'datetime',
         ];
     }
 

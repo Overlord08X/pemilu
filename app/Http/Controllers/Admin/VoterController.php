@@ -3,25 +3,57 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendVoterTokenJob;
 use App\Models\AuditLog;
 use App\Models\ElectionSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class VoterController extends Controller
 {
+    public const PER_PAGE_OPTIONS = ['5', '10', '25', '50', '100', 'all'];
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search'));
+        $emailStatus = (string) $request->query('email_status');
+        if (! in_array($emailStatus, ['', 'ada', 'belum'], true)) {
+            $emailStatus = '';
+        }
+
         $status = (string) $request->query('status');
+        if (! in_array($status, ['', 'sudah', 'belum'], true)) {
+            $status = '';
+        }
+
+        $perPage = (string) $request->query('per_page', '10');
+        if (! in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            $perPage = '10';
+        }
+
         $election = ElectionSetting::current();
 
-        $voters = User::query()
+        $summaryRow = User::query()
+            ->where('role', User::ROLE_USER)
+            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN identifier IS NOT NULL AND identifier != '' THEN 1 ELSE 0 END) as with_email")
+            ->first();
+
+        $totalCount = (int) ($summaryRow->total ?? 0);
+        $withEmailCount = (int) ($summaryRow->with_email ?? 0);
+        $stats = [
+            'total' => $totalCount,
+            'with_email' => $withEmailCount,
+            'without_email' => max(0, $totalCount - $withEmailCount),
+        ];
+
+        $query = User::query()
             ->where('role', User::ROLE_USER)
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
@@ -29,6 +61,13 @@ class VoterController extends Controller
                         ->orWhere('identifier', 'like', "%{$search}%");
                 });
             })
+            ->when($emailStatus === 'ada', fn ($query) => $query
+                ->whereNotNull('identifier')
+                ->where('identifier', '!=', ''))
+            ->when($emailStatus === 'belum', fn ($query) => $query
+                ->where(function ($sub) {
+                    $sub->whereNull('identifier')->orWhere('identifier', '');
+                }))
             ->when($status === 'sudah', fn ($query) => $query->whereHas(
                 'elections',
                 fn ($relation) => $relation->whereKey($election->id)
@@ -36,9 +75,15 @@ class VoterController extends Controller
             ->when($status === 'belum', fn ($query) => $query->whereDoesntHave(
                 'elections',
                 fn ($relation) => $relation->whereKey($election->id)
-            ))
+            ));
+
+        $perPageCount = $perPage === 'all'
+            ? max((clone $query)->count(), 1)
+            : (int) $perPage;
+
+        $voters = $query
             ->orderBy('name')
-            ->paginate(25)
+            ->paginate($perPageCount)
             ->withQueryString();
 
         // Status "sudah memilih" hanya bermakna untuk pemilihan yang sedang ditampilkan.
@@ -50,7 +95,16 @@ class VoterController extends Controller
                 ->pluck('user_id')
                 ->all();
 
-        return view('admin.voters.index', compact('voters', 'search', 'status', 'election', 'votedIds'));
+        return view('admin.voters.index', compact(
+            'voters',
+            'search',
+            'emailStatus',
+            'status',
+            'perPage',
+            'stats',
+            'election',
+            'votedIds'
+        ));
     }
 
     public function create(): View
@@ -116,6 +170,151 @@ class VoterController extends Controller
         AuditLog::record('voter.delete', "Menghapus pemilih {$label}.");
 
         return back()->with('status', "Pemilih {$name} berhasil dihapus.");
+    }
+
+    public function sendToken(User $voter): RedirectResponse
+    {
+        abort_unless($voter->role === User::ROLE_USER, 404);
+
+        if (! $this->hasValidEmail($voter)) {
+            return back()->withErrors([
+                'email' => "Pemilih {$voter->name} belum memiliki alamat email yang valid.",
+            ]);
+        }
+
+        $election = ElectionSetting::currentFresh();
+
+        try {
+            SendVoterTokenJob::deliverNow($voter, $election);
+        } catch (Throwable $e) {
+            Log::error('Gagal mengirim email token ke pemilih.', [
+                'voter_id' => $voter->id,
+                'email' => $voter->identifier,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors([
+                'email' => "Gagal mengirim email ke {$voter->identifier}: {$e->getMessage()}",
+            ]);
+        }
+
+        AuditLog::record('voter.send_token', "Mengirim email token ke {$this->auditLabel($voter)}.");
+
+        return back()->with('status', "Email token berhasil dikirim ke {$voter->name} ({$voter->identifier}).");
+    }
+
+    public function sendSelectedTokens(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'voter_ids' => ['required', 'array', 'min:1'],
+            'voter_ids.*' => ['integer'],
+        ], [
+            'voter_ids.required' => 'Pilih minimal satu pemilih terlebih dahulu.',
+            'voter_ids.min' => 'Pilih minimal satu pemilih terlebih dahulu.',
+        ]);
+
+        $selected = User::query()
+            ->where('role', User::ROLE_USER)
+            ->whereIn('id', array_unique($data['voter_ids']))
+            ->orderBy('name')
+            ->get();
+
+        $eligible = $selected->filter(fn (User $voter) => $this->hasValidEmail($voter))->values();
+        $skipped = $selected->count() - $eligible->count();
+
+        if ($eligible->isEmpty()) {
+            return back()->withErrors([
+                'email' => 'Tidak ada pemilih terpilih yang memiliki alamat email valid.',
+            ]);
+        }
+
+        $election = ElectionSetting::currentFresh();
+
+        // Kirim langsung untuk <= 10 pemilih agar admin mendapat umpan balik instan;
+        // jumlah lebih besar diproses antrean Redis supaya permintaan HTTP tidak timeout.
+        if ($eligible->count() <= 10) {
+            $sent = 0;
+            $failed = 0;
+
+            foreach ($eligible as $voter) {
+                try {
+                    if (SendVoterTokenJob::deliverNow($voter, $election)) {
+                        $sent++;
+                    }
+                } catch (Throwable $e) {
+                    $failed++;
+                    Log::error('Gagal mengirim email token terpilih.', [
+                        'voter_id' => $voter->id,
+                        'email' => $voter->identifier,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            AuditLog::record(
+                'voter.send_selected_tokens',
+                "Mengirim email token terpilih: {$sent} terkirim, {$failed} gagal, {$skipped} tanpa email valid."
+            );
+
+            if ($sent === 0 && $failed > 0) {
+                return back()->withErrors([
+                    'email' => "Gagal mengirim email token ({$failed} gagal). Periksa log server.",
+                ]);
+            }
+
+            return back()->with(
+                'status',
+                $this->formatBatchStatus($sent, $failed, $skipped, false)
+            );
+        }
+
+        foreach ($eligible as $voter) {
+            SendVoterTokenJob::dispatch($voter->id, $election->id);
+        }
+
+        AuditLog::record(
+            'voter.queue_selected_tokens',
+            "Menjadwalkan pengiriman email token terpilih ke {$eligible->count()} pemilih ({$skipped} dilewati)."
+        );
+
+        return back()->with(
+            'status',
+            $this->formatBatchStatus($eligible->count(), 0, $skipped, true)
+        );
+    }
+
+    public function sendAllTokens(): RedirectResponse
+    {
+        $voters = User::query()
+            ->where('role', User::ROLE_USER)
+            ->whereNotNull('identifier')
+            ->where('identifier', '!=', '')
+            ->get(['id', 'identifier']);
+
+        $eligibleIds = $voters
+            ->filter(fn (User $voter) => $this->hasValidEmail($voter))
+            ->pluck('id')
+            ->all();
+
+        if ($eligibleIds === []) {
+            return back()->withErrors([
+                'email' => 'Belum ada pemilih dengan alamat email yang valid.',
+            ]);
+        }
+
+        $election = ElectionSetting::currentFresh();
+
+        foreach ($eligibleIds as $voterId) {
+            SendVoterTokenJob::dispatch($voterId, $election->id);
+        }
+
+        $count = count($eligibleIds);
+        AuditLog::record('voter.send_all_tokens', "Menjadwalkan pengiriman email token ke seluruh {$count} pemilih ber-email.");
+
+        return back()->with(
+            'status',
+            "Pengiriman {$count} email token telah dimasukkan ke antrean dan sedang diproses secara bertahap."
+        );
     }
 
     public function importForm(): View
@@ -300,6 +499,29 @@ class VoterController extends Controller
         $data['name'] = trim($data['name']);
 
         return $data;
+    }
+
+    private function hasValidEmail(User $voter): bool
+    {
+        return filled($voter->identifier)
+            && filter_var((string) $voter->identifier, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    private function formatBatchStatus(int $sent, int $failed, int $skipped, bool $queued): string
+    {
+        $parts = $queued
+            ? ["{$sent} email token dimasukkan ke antrean pengiriman"]
+            : ["{$sent} email token berhasil dikirim"];
+
+        if ($failed > 0) {
+            $parts[] = "{$failed} gagal";
+        }
+
+        if ($skipped > 0) {
+            $parts[] = "{$skipped} tanpa email valid dilewati";
+        }
+
+        return implode(', ', $parts).'.';
     }
 
     private function auditLabel(User $voter): string

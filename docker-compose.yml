@@ -6,6 +6,7 @@ services:
       args:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
+    image: evoting-app
     container_name: evoting-app
     restart: unless-stopped
     working_dir: /var/www/html
@@ -28,6 +29,38 @@ services:
       - vendor:/var/www/html/vendor
       - node_modules:/var/www/html/node_modules
     depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  queue:
+    image: evoting-app
+    container_name: evoting-queue
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=2", "--tries=3", "--max-time=3600"]
+    environment:
+      SKIP_BOOT_TASKS: "1"
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-evoting}
+      DB_USERNAME: ${DB_USERNAME:-evoting}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+    volumes:
+      - ./:/var/www/html
+      - vendor:/var/www/html/vendor
+    depends_on:
+      app:
+        condition: service_started
       db:
         condition: service_healthy
       redis:
