@@ -39,7 +39,7 @@
     <div class="card mt-5 p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Perolehan Suara per Kandidat</h2>
-            <p class="text-xs text-slate-400">Diperbarui: <span id="stat-updated" class="tabular-nums">{{ now()->translatedFormat('H:i:s') }} WIB</span></p>
+            <p class="text-xs text-slate-400">Diperbarui: <span id="stat-updated" class="tabular-nums">{{ \App\Support\DualTime::clock(now()) }}</span></p>
         </div>
 
         <div id="candidate-bars" class="mt-4 space-y-4">
@@ -103,7 +103,9 @@
                 document.getElementById('stat-votes').textContent = numberFormat(data.votes_cast);
                 document.getElementById('stat-participation').textContent = `${data.participation}%`;
                 document.getElementById('stat-participation-bar').style.width = `${Math.min(Math.max(data.participation, 0), 100)}%`;
-                document.getElementById('stat-updated').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false }) + ' WIB';
+                const now = new Date();
+                const fmt = (tz) => now.toLocaleTimeString('id-ID', { hour12: false, timeZone: tz });
+                document.getElementById('stat-updated').textContent = `${fmt('Europe/Istanbul')} TRT / ${fmt('Asia/Jakarta')} WIB`;
 
                 const topVotes = Math.max(0, ...data.candidates.map((candidate) => candidate.votes));
 

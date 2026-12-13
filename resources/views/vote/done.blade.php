@@ -24,7 +24,7 @@
             <div class="mt-3 border-t border-slate-200/70 pt-3">
                 <dt class="text-xs uppercase tracking-wide text-slate-500">Waktu Memilih</dt>
                 <dd class="font-semibold tabular-nums text-slate-900">
-                    {{ $votedAt ? $votedAt->translatedFormat('d F Y, H:i:s') . ' WIB' : '-' }}
+                    {{ $votedAt ? \App\Support\DualTime::format($votedAt, 'd F Y, H:i:s') : '-' }}
                 </dd>
             </div>
         </dl>

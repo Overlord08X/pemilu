@@ -51,8 +51,7 @@
                 <p class="mt-1 text-sm text-slate-600">{{ $settings->description }}</p>
             @endif
             <p class="mt-2 text-xs text-slate-500">
-                Periode: {{ $settings->start_time->translatedFormat('d F Y, H:i') }} &ndash;
-                {{ $settings->end_time->translatedFormat('d F Y, H:i') }} WIB
+                Periode: {{ \App\Support\DualTime::range($settings->start_time, $settings->end_time) }}
             </p>
         </div>
 
@@ -98,7 +97,7 @@
         </table>
 
         <div class="mt-6 flex flex-wrap items-end justify-between gap-4 text-xs text-slate-500">
-            <p>Dicetak pada {{ $generatedAt->translatedFormat('d F Y, H:i') }} WIB</p>
+            <p>Dicetak pada {{ \App\Support\DualTime::format($generatedAt) }}</p>
             <div class="text-center">
                 <p>Panitia Pemilihan</p>
                 <div class="mt-10 border-t border-slate-400 pt-1">Tanda Tangan</div>

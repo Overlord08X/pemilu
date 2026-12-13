@@ -32,8 +32,7 @@
                 <p class="text-xs font-semibold uppercase tracking-[0.3em] text-indigo-400">Hasil Pemilihan</p>
                 <h1 class="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{{ $settings->election_title }}</h1>
                 <p class="mt-2 text-sm text-slate-400">
-                    {{ $settings->start_time->translatedFormat('d F Y, H:i') }} &ndash;
-                    {{ $settings->end_time->translatedFormat('d F Y, H:i') }} WIB
+                    {{ \App\Support\DualTime::range($settings->start_time, $settings->end_time) }}
                 </p>
             </div>
         </div>
@@ -125,7 +124,7 @@
 
         <footer class="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-xs text-slate-500">
             <p>Hasil sementara &middot; diperbarui otomatis setiap 10 detik.</p>
-            <p>Terakhir diperbarui: <span data-updated class="tabular-nums text-slate-400">{{ now()->translatedFormat('H:i:s') }} WIB</span></p>
+            <p>Terakhir diperbarui: <span data-updated class="tabular-nums text-slate-400">{{ \App\Support\DualTime::clock(now()) }}</span></p>
         </footer>
     @endif
 

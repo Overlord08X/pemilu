@@ -34,7 +34,7 @@
                 <tbody class="divide-y divide-slate-100 bg-white">
                     @forelse ($logs as $log)
                         <tr>
-                            <td class="table-td whitespace-nowrap text-slate-500">{{ $log->created_at->translatedFormat('d M Y, H:i:s') }}</td>
+                            <td class="table-td whitespace-nowrap text-slate-500">{{ \App\Support\DualTime::format($log->created_at, 'd M Y, H:i:s') }}</td>
                             <td class="table-td">
                                 <p class="font-semibold text-slate-900">{{ $log->actor?->name ?? 'Sistem' }}</p>
                                 <p class="text-xs text-slate-500">{{ $log->actor?->role }}</p>

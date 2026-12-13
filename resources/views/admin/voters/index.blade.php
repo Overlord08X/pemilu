@@ -120,7 +120,7 @@
                                 @endif
                                 @if ($voter->token_sent_at)
                                     <span class="mt-0.5 block text-xs text-emerald-600 dark:text-emerald-400">
-                                        Email terkirim {{ $voter->token_sent_at->translatedFormat('d M H:i') }} WIB
+                                        Email terkirim {{ \App\Support\DualTime::format($voter->token_sent_at, 'd M H:i') }}
                                     </span>
                                 @endif
                             </td>

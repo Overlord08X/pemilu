@@ -6,7 +6,7 @@
     <div class="mb-4 rounded-2xl bg-white/95 px-4 py-3 text-sm text-slate-700 shadow-sm ring-1 ring-black/5 backdrop-blur dark:bg-slate-900/90 dark:text-slate-300 dark:ring-white/10">
         Halo, <span class="font-semibold text-slate-900">{{ auth()->user()->name }}</span>. Pilih satu pasangan calon.
         <span class="mt-1 block text-xs text-slate-500">
-            Pemungutan suara ditutup pada {{ $settings->end_time->translatedFormat('d F Y, H:i') }} WIB.
+            Pemungutan suara ditutup pada {{ \App\Support\DualTime::format($settings->end_time) }}.
         </span>
     </div>
 

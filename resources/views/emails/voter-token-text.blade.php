@@ -8,6 +8,6 @@ Buka halaman voting di:
 {{ route('home') }}
 
 Jadwal Pemilihan:
-{{ $election->start_time->translatedFormat('d F Y, H:i') }} - {{ $election->end_time->translatedFormat('d F Y, H:i') }} WIB
+{{ \App\Support\DualTime::range($election->start_time, $election->end_time) }}
 
 Penting: Token bersifat rahasia pribadi dan hanya dapat digunakan satu kali memilih. Jangan bagikan token ini kepada siapa pun.

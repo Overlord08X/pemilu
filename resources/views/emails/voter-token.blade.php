@@ -40,7 +40,7 @@
                             <tr>
                                 <td>
                                     <strong>Jadwal Pemilihan:</strong><br>
-                                    {{ $election->start_time->translatedFormat('d F Y, H:i') }} &ndash; {{ $election->end_time->translatedFormat('d F Y, H:i') }} WIB
+                                    {{ \App\Support\DualTime::range($election->start_time, $election->end_time) }}
                                 </td>
                             </tr>
                         </table>

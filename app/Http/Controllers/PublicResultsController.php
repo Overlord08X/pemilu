@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ElectionSetting;
+use App\Support\DualTime;
 use App\Support\ElectionResult;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -30,14 +31,14 @@ class PublicResultsController extends Controller
             return response()->json([
                 'published' => false,
                 'state' => $settings->state(),
-                'updated_at' => now()->translatedFormat('H:i:s').' WIB',
+                'updated_at' => DualTime::clock(now()),
             ]);
         }
 
         return response()->json([
             'published' => true,
             'state' => $settings->state(),
-            'updated_at' => now()->translatedFormat('H:i:s').' WIB',
+            'updated_at' => DualTime::clock(now()),
             'summary' => ElectionResult::cachedSummary($settings, 3),
         ]);
     }

@@ -12,14 +12,13 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // Laravel 12 memakai default config UTC; ikuti APP_TIMEZONE dari .env.
-        config(['app.timezone' => env('APP_TIMEZONE', 'UTC')]);
+        // Timezone dikonfigurasi melalui config/app.php agar ikut tersimpan di config:cache.
     }
 
     public function boot(): void
     {
-        date_default_timezone_set(config('app.timezone'));
-        Carbon::setLocale(config('app.locale'));
+        date_default_timezone_set(config('app.timezone', 'Europe/Istanbul'));
+        Carbon::setLocale(config('app.locale', 'id'));
 
         // Pemilih di kantor/venue sering berbagi satu IP NAT; batasi per kombinasi IP+token
         // sekaligus tetap pasang batas tinggi per IP agar tidak memblokir ratusan pemilih sah.

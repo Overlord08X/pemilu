@@ -34,15 +34,19 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="start_time" class="label">Waktu Mulai</label>
+                <label for="start_time" class="label">Waktu Mulai (Turki / TRT)</label>
                 <input id="start_time" type="datetime-local" name="start_time" required
                        value="{{ old('start_time', $settings->start_time->format('Y-m-d\TH:i')) }}" class="input">
             </div>
             <div>
-                <label for="end_time" class="label">Waktu Selesai</label>
+                <label for="end_time" class="label">Waktu Selesai (Turki / TRT)</label>
                 <input id="end_time" type="datetime-local" name="end_time" required
                        value="{{ old('end_time', $settings->end_time->format('Y-m-d\TH:i')) }}" class="input">
             </div>
+            <p class="hint sm:col-span-2 !mt-0">
+                Jadwal saat ini: <span class="font-semibold text-slate-700">{{ \App\Support\DualTime::range($settings->start_time, $settings->end_time) }}</span>.
+                Input memakai Waktu Turki (TRT); Indonesia Barat (WIB) lebih cepat 4 jam.
+            </p>
         </div>
 
         <div class="space-y-3 rounded-lg bg-slate-50 p-4">
@@ -94,12 +98,12 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="new_start_time" class="label">Waktu Mulai</label>
+                <label for="new_start_time" class="label">Waktu Mulai (Turki / TRT)</label>
                 <input id="new_start_time" type="datetime-local" name="start_time" required
                        value="{{ old('start_time', now()->format('Y-m-d\TH:i')) }}" class="input">
             </div>
             <div>
-                <label for="new_end_time" class="label">Waktu Selesai</label>
+                <label for="new_end_time" class="label">Waktu Selesai (Turki / TRT)</label>
                 <input id="new_end_time" type="datetime-local" name="end_time" required
                        value="{{ old('end_time', now()->addDay()->format('Y-m-d\TH:i')) }}" class="input">
             </div>
@@ -133,8 +137,7 @@
                             <td class="table-td">
                                 <p class="font-semibold text-slate-900">{{ $election->election_title }}</p>
                                 <p class="text-xs text-slate-500">
-                                    {{ $election->start_time->translatedFormat('d M Y, H:i') }} &ndash;
-                                    {{ $election->end_time->translatedFormat('d M Y, H:i') }} WIB
+                                    {{ \App\Support\DualTime::range($election->start_time, $election->end_time, 'd M Y') }}
                                 </p>
                             </td>
                             <td class="table-td">

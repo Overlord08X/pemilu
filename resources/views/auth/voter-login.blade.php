@@ -9,6 +9,7 @@
         <div class="mb-5 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-indigo-500">Pemilihan</p>
             <p class="mt-0.5 text-sm font-bold text-indigo-800">{{ $settings->election_title }}</p>
+            <p class="mt-1 text-xs text-indigo-700/80">{{ \App\Support\DualTime::range($settings->start_time, $settings->end_time, 'd M Y') }}</p>
         </div>
     @endisset
 
