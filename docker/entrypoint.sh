@@ -52,6 +52,8 @@ until php artisan migrate --force; do
 done
 
 if [ "${APP_ENV:-local}" = "production" ]; then
+    composer dump-autoload --no-dev --optimize --classmap-authoritative --no-interaction
+    php artisan optimize:clear >/dev/null 2>&1 || true
     php artisan optimize
 else
     php artisan optimize:clear >/dev/null 2>&1 || true
