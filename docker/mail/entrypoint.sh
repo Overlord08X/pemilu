@@ -17,8 +17,19 @@ chown -R opendkim:opendkim /etc/opendkim/keys /run/opendkim
 chmod 700 /etc/opendkim/keys
 chmod 600 "/etc/opendkim/keys/${DKIM_SELECTOR}.private"
 
+cat > /etc/opendkim/TrustedHosts <<'EOF'
+127.0.0.1
+::1
+localhost
+10.0.0.0/8
+172.16.0.0/12
+192.168.0.0/16
+EOF
+chmod 644 /etc/opendkim/TrustedHosts
+
 cat > /etc/opendkim/opendkim.conf <<EOF
 Syslog                  yes
+SyslogSuccess           yes
 LogWhy                  yes
 UMask                   002
 UserID                  opendkim:opendkim
@@ -28,9 +39,12 @@ Domain                  ${MAIL_DOMAIN}
 Selector                ${DKIM_SELECTOR}
 KeyFile                 /etc/opendkim/keys/${DKIM_SELECTOR}.private
 Mode                    s
-Canonicalization        relaxed/simple
+SubDomains              no
+Canonicalization        relaxed/relaxed
 SignatureAlgorithm      rsa-sha256
 OversignHeaders         From
+InternalHosts           /etc/opendkim/TrustedHosts
+ExternalIgnoreList      /etc/opendkim/TrustedHosts
 EOF
 
 postconf -e "myhostname = ${MAIL_HOSTNAME}"
@@ -55,7 +69,9 @@ postconf -e "smtp_destination_rate_delay = 1s"
 postconf -e "maillog_file = /dev/stdout"
 
 newaliases >/dev/null 2>&1 || true
-rm -f /run/opendkim/opendkim.pid /var/spool/postfix/pid/master.pid
+rm -f /run/opendkim/opendkim.pid /var/spool/postfix/pid/master.pid /var/run/syslogd.pid
+# Pastikan log OpenDKIM masuk ke stdout container (docker logs) untuk verifikasi DKIM-Signature.
+syslogd -S -O /proc/1/fd/1
 opendkim -x /etc/opendkim/opendkim.conf
 
 exec postfix start-fg
