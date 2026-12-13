@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ElectionSetting;
 use App\Models\Vote;
+use App\Support\DualTime;
 use App\Support\ElectionResult;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ElectionSettingController extends Controller
@@ -154,9 +157,10 @@ class ElectionSettingController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'election_title' => ['required', 'string', 'max:190'],
             'description' => ['nullable', 'string', 'max:2000'],
+            'input_timezone' => ['nullable', Rule::in([DualTime::TZ_TURKEY, DualTime::TZ_INDONESIA])],
             'start_time' => ['required', 'date'],
             'end_time' => ['required', 'date', 'after:start_time'],
             'is_active' => ['nullable', 'boolean'],
@@ -164,8 +168,17 @@ class ElectionSettingController extends Controller
         ], [], [
             'election_title' => 'judul pemilihan',
             'description' => 'deskripsi',
+            'input_timezone' => 'zona waktu input',
             'start_time' => 'waktu mulai',
             'end_time' => 'waktu selesai',
         ]);
+
+        $inputTimezone = $data['input_timezone'] ?? DualTime::TZ_TURKEY;
+        $appTimezone = (string) config('app.timezone', DualTime::TZ_TURKEY);
+
+        $data['start_time'] = Carbon::parse($data['start_time'], $inputTimezone)->timezone($appTimezone);
+        $data['end_time'] = Carbon::parse($data['end_time'], $inputTimezone)->timezone($appTimezone);
+
+        return $data;
     }
 }

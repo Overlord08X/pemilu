@@ -32,20 +32,30 @@
             <textarea id="description" name="description" rows="3" maxlength="2000" class="input">{{ old('description', $settings->description) }}</textarea>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2" data-tz-group>
+            <div class="sm:col-span-2">
+                <label for="input_timezone" class="label">Zona Waktu Input</label>
+                <select id="input_timezone" name="input_timezone" class="input" data-tz-select>
+                    <option value="{{ \App\Support\DualTime::TZ_TURKEY }}" @selected(old('input_timezone', \App\Support\DualTime::TZ_TURKEY) === \App\Support\DualTime::TZ_TURKEY)>
+                        Waktu Turki (TRT, UTC+3)
+                    </option>
+                    <option value="{{ \App\Support\DualTime::TZ_INDONESIA }}" @selected(old('input_timezone') === \App\Support\DualTime::TZ_INDONESIA)>
+                        Waktu Indonesia Barat (WIB, UTC+7)
+                    </option>
+                </select>
+            </div>
             <div>
-                <label for="start_time" class="label">Waktu Mulai (Turki / TRT)</label>
-                <input id="start_time" type="datetime-local" name="start_time" required
+                <label for="start_time" class="label">Waktu Mulai (<span data-tz-abbr>TRT</span>)</label>
+                <input id="start_time" type="datetime-local" name="start_time" required data-tz-start
                        value="{{ old('start_time', $settings->start_time->format('Y-m-d\TH:i')) }}" class="input">
             </div>
             <div>
-                <label for="end_time" class="label">Waktu Selesai (Turki / TRT)</label>
-                <input id="end_time" type="datetime-local" name="end_time" required
+                <label for="end_time" class="label">Waktu Selesai (<span data-tz-abbr>TRT</span>)</label>
+                <input id="end_time" type="datetime-local" name="end_time" required data-tz-end
                        value="{{ old('end_time', $settings->end_time->format('Y-m-d\TH:i')) }}" class="input">
             </div>
-            <p class="hint sm:col-span-2 !mt-0">
-                Jadwal saat ini: <span class="font-semibold text-slate-700">{{ \App\Support\DualTime::range($settings->start_time, $settings->end_time) }}</span>.
-                Input memakai Waktu Turki (TRT); Indonesia Barat (WIB) lebih cepat 4 jam.
+            <p class="hint sm:col-span-2 !mt-0" data-tz-preview>
+                {{ \App\Support\DualTime::range($settings->start_time, $settings->end_time) }}
             </p>
         </div>
 
@@ -96,17 +106,29 @@
             <textarea id="new_description" name="description" rows="2" maxlength="2000" class="input">{{ old('description') }}</textarea>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2" data-tz-group>
+            <div class="sm:col-span-2">
+                <label for="new_input_timezone" class="label">Zona Waktu Input</label>
+                <select id="new_input_timezone" name="input_timezone" class="input" data-tz-select>
+                    <option value="{{ \App\Support\DualTime::TZ_TURKEY }}" @selected(old('input_timezone', \App\Support\DualTime::TZ_TURKEY) === \App\Support\DualTime::TZ_TURKEY)>
+                        Waktu Turki (TRT, UTC+3)
+                    </option>
+                    <option value="{{ \App\Support\DualTime::TZ_INDONESIA }}" @selected(old('input_timezone') === \App\Support\DualTime::TZ_INDONESIA)>
+                        Waktu Indonesia Barat (WIB, UTC+7)
+                    </option>
+                </select>
+            </div>
             <div>
-                <label for="new_start_time" class="label">Waktu Mulai (Turki / TRT)</label>
-                <input id="new_start_time" type="datetime-local" name="start_time" required
+                <label for="new_start_time" class="label">Waktu Mulai (<span data-tz-abbr>TRT</span>)</label>
+                <input id="new_start_time" type="datetime-local" name="start_time" required data-tz-start
                        value="{{ old('start_time', now()->format('Y-m-d\TH:i')) }}" class="input">
             </div>
             <div>
-                <label for="new_end_time" class="label">Waktu Selesai (Turki / TRT)</label>
-                <input id="new_end_time" type="datetime-local" name="end_time" required
+                <label for="new_end_time" class="label">Waktu Selesai (<span data-tz-abbr>TRT</span>)</label>
+                <input id="new_end_time" type="datetime-local" name="end_time" required data-tz-end
                        value="{{ old('end_time', now()->addDay()->format('Y-m-d\TH:i')) }}" class="input">
             </div>
+            <p class="hint sm:col-span-2 !mt-0" data-tz-preview></p>
         </div>
 
         <div class="border-t border-slate-100 pt-4">
@@ -199,3 +221,82 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        const TZ_INFO = {
+            'Europe/Istanbul': { offsetMin: 180, abbr: 'TRT' },
+            'Asia/Jakarta': { offsetMin: 420, abbr: 'WIB' },
+        };
+
+        const toUtcMs = (value, tz) => {
+            if (!value || !TZ_INFO[tz]) return null;
+            const [datePart, timePart] = value.split('T');
+            if (!datePart || !timePart) return null;
+            const [y, m, d] = datePart.split('-').map(Number);
+            const [hh, mm] = timePart.split(':').map(Number);
+            if ([y, m, d, hh, mm].some(Number.isNaN)) return null;
+            return Date.UTC(y, m - 1, d, hh, mm) - TZ_INFO[tz].offsetMin * 60000;
+        };
+
+        const toLocalInputValue = (utcMs, tz) => {
+            const shifted = new Date(utcMs + TZ_INFO[tz].offsetMin * 60000);
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}T${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}`;
+        };
+
+        const fmtHuman = (utcMs, tz) => {
+            const shifted = new Date(utcMs + TZ_INFO[tz].offsetMin * 60000);
+            return new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'UTC',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }).format(shifted).replace(/\./g, ':') + ` ${TZ_INFO[tz].abbr}`;
+        };
+
+        document.querySelectorAll('[data-tz-group]').forEach((group) => {
+            const select = group.querySelector('[data-tz-select]');
+            const startInput = group.querySelector('[data-tz-start]');
+            const endInput = group.querySelector('[data-tz-end]');
+            const preview = group.querySelector('[data-tz-preview]');
+            const abbrEls = group.querySelectorAll('[data-tz-abbr]');
+            let currentTz = select.value;
+
+            const renderPreview = () => {
+                const info = TZ_INFO[currentTz] || TZ_INFO['Europe/Istanbul'];
+                abbrEls.forEach((el) => { el.textContent = info.abbr; });
+
+                const startMs = toUtcMs(startInput.value, currentTz);
+                const endMs = toUtcMs(endInput.value, currentTz);
+                if (startMs === null || endMs === null) {
+                    preview.textContent = '';
+                    return;
+                }
+
+                preview.textContent =
+                    `Turki: ${fmtHuman(startMs, 'Europe/Istanbul')} – ${fmtHuman(endMs, 'Europe/Istanbul')} · ` +
+                    `Indonesia: ${fmtHuman(startMs, 'Asia/Jakarta')} – ${fmtHuman(endMs, 'Asia/Jakarta')}`;
+            };
+
+            select.addEventListener('change', () => {
+                const nextTz = select.value;
+                const startMs = toUtcMs(startInput.value, currentTz);
+                const endMs = toUtcMs(endInput.value, currentTz);
+
+                if (startMs !== null) startInput.value = toLocalInputValue(startMs, nextTz);
+                if (endMs !== null) endInput.value = toLocalInputValue(endMs, nextTz);
+
+                currentTz = nextTz;
+                renderPreview();
+            });
+
+            startInput.addEventListener('input', renderPreview);
+            endInput.addEventListener('input', renderPreview);
+            renderPreview();
+        });
+    </script>
+@endpush
