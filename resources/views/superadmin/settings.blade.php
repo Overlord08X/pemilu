@@ -8,6 +8,12 @@
         <p class="text-sm text-slate-500">
             Setiap pemilihan punya kandidat, suara, dan status partisipasi sendiri. Hanya satu pemilihan yang aktif pada satu waktu.
         </p>
+        <p class="mt-1.5 text-xs text-slate-500">
+            Ingin mengubah nama situs, subjudul halaman token, catatan bantuan pemilih, atau logo?
+            <a href="{{ route('admin.site.edit') }}" class="font-semibold text-indigo-600 hover:text-indigo-800">
+                Buka Tampilan Situs &rarr;
+            </a>
+        </p>
     </div>
 
     <form method="POST" action="{{ route('superadmin.settings.update') }}" class="card max-w-2xl space-y-4 p-5">

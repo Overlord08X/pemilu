@@ -1,8 +1,10 @@
 @extends('layouts.guest')
 
+@php($site ??= \App\Models\SiteSetting::current())
+
 @section('inline-errors', '1')
 @section('title', 'Masuk Memilih')
-@section('subtitle', 'Masukkan token pemilih yang diberikan panitia.')
+@section('subtitle', $site->voter_login_subtitle)
 
 @section('content')
     @isset($settings)
@@ -35,8 +37,8 @@
         <button type="submit" class="btn-primary w-full">Masuk &amp; Mulai Memilih</button>
     </form>
 
-    <p class="mt-4 text-center text-xs leading-relaxed text-slate-500">
-        Token hanya dapat digunakan satu kali. Hubungi panitia jika token Anda hilang atau tidak berfungsi.
+    <p class="mt-4 whitespace-pre-line text-center text-xs leading-relaxed text-slate-500">
+        {{ $site->voter_login_note }}
     </p>
 
     <div class="mt-5 border-t border-slate-200 pt-4">

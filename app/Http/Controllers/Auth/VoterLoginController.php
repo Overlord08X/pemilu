@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\ElectionSetting;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class VoterLoginController extends Controller
 
         return view('auth.voter-login', [
             'settings' => ElectionSetting::current(),
+            'site' => SiteSetting::current(),
         ]);
     }
 

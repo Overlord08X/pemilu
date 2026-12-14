@@ -42,11 +42,13 @@
     </div>
 
     <div class="card print-card max-w-3xl p-6">
+        @php($site ??= \App\Models\SiteSetting::current())
         <div class="border-b border-slate-200 pb-4 text-center">
-            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
-                 alt="Logo {{ config('app.name') }}"
+            <img src="{{ $site->logoUrl() }}"
+                 alt="Logo {{ $site->site_name }}"
                  class="mx-auto mb-3 h-16 w-16 rounded-full bg-white object-contain ring-1 ring-slate-200">
-            <h2 class="text-lg font-bold text-slate-900">{{ $settings->election_title }}</h2>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">{{ $site->site_name }}</p>
+            <h2 class="mt-0.5 text-lg font-bold text-slate-900">{{ $settings->election_title }}</h2>
             @if ($settings->description)
                 <p class="mt-1 text-sm text-slate-600">{{ $settings->description }}</p>
             @endif

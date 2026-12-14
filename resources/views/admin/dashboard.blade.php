@@ -67,13 +67,17 @@
         @endif
     </div>
 
-    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+    <div class="mt-5 grid gap-3 sm:grid-cols-3">
         <a href="{{ route('admin.voters.index') }}" class="card flex items-center justify-between p-4 transition hover:border-indigo-300 hover:shadow">
             <span class="text-sm font-semibold text-slate-700">Kelola Pemilih</span>
             <span class="text-indigo-600" aria-hidden="true">&rarr;</span>
         </a>
         <a href="{{ route('admin.candidates.index') }}" class="card flex items-center justify-between p-4 transition hover:border-indigo-300 hover:shadow">
             <span class="text-sm font-semibold text-slate-700">Kelola Kandidat</span>
+            <span class="text-indigo-600" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="{{ route('admin.site.edit') }}" class="card flex items-center justify-between p-4 transition hover:border-indigo-300 hover:shadow">
+            <span class="text-sm font-semibold text-slate-700">Ubah Tampilan Situs</span>
             <span class="text-indigo-600" aria-hidden="true">&rarr;</span>
         </a>
     </div>

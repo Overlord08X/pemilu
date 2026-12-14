@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="id" class="h-full">
+@php($site ??= \App\Models\SiteSetting::current())
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4338ca">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ $site->faviconUrl() }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
-    <title>@yield('title', 'Masuk') &middot; {{ config('app.name') }}</title>
+    <title>@yield('title', 'Masuk') &middot; {{ $site->site_name }}</title>
     @include('partials.theme-script')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -25,10 +26,10 @@
 
     <div class="relative w-full max-w-md">
         <div class="mb-6 text-center">
-            <img src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
-                 alt="Logo {{ config('app.name') }}"
+            <img src="{{ $site->logoUrl() }}"
+                 alt="Logo {{ $site->site_name }}"
                  class="mx-auto mb-4 h-20 w-20 rounded-full bg-white object-contain shadow-lg shadow-indigo-600/15 ring-1 ring-slate-900/10 dark:shadow-black/40 dark:ring-white/20">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">{{ config('app.name') }}</h1>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">{{ $site->site_name }}</h1>
             <p class="mx-auto mt-1.5 max-w-sm text-sm text-slate-500 dark:text-indigo-200">@yield('subtitle', 'Pemilihan daring yang aman dan rahasia.')</p>
         </div>
 
@@ -38,7 +39,7 @@
         </div>
 
         <p class="mt-6 text-center text-xs text-slate-400 dark:text-indigo-200/70">
-            &copy; {{ now()->year }} {{ config('app.name') }}
+            &copy; {{ now()->year }} {{ $site->site_name }}
         </p>
     </div>
 </div>
