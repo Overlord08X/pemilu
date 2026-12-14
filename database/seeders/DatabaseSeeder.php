@@ -17,11 +17,11 @@ class DatabaseSeeder extends Seeder
 
         User::firstOrCreate(
             ['email' => 'admin@pemilu.tech'],
-            ['name' => 'Admin Kantor', 'password' => 'password', 'role' => User::ROLE_ADMIN]
+            ['name' => 'Admin PPI Sakarya', 'password' => 'password', 'role' => User::ROLE_ADMIN]
         );
 
         ElectionSetting::firstOrCreate(
-            ['election_title' => 'Pemilihan Ketua dan Wakil Ketua'],
+            ['election_title' => 'Pemilihan Ketua PPI Sakarya'],
             [
                 'description' => 'Pemilihan daring. Gunakan hak pilih Anda dengan bijak.',
                 'start_time' => now()->startOfDay(),
