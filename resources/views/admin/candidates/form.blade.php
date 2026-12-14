@@ -33,16 +33,10 @@
                        value="{{ old('candidate_number', $candidate->candidate_number) }}" class="input">
             </div>
             <div class="sm:col-span-2">
-                <label for="name" class="label">Nama Ketua</label>
+                <label for="name" class="label">Nama Calon Ketua</label>
                 <input id="name" name="name" required maxlength="120"
                        value="{{ old('name', $candidate->name) }}" class="input">
             </div>
-        </div>
-
-        <div>
-            <label for="vice_name" class="label">Nama Wakil <span class="font-normal text-slate-400">(opsional)</span></label>
-            <input id="vice_name" name="vice_name" maxlength="120"
-                   value="{{ old('vice_name', $candidate->vice_name) }}" class="input">
         </div>
 
         <div>

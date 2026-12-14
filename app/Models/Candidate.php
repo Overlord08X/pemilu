@@ -63,6 +63,6 @@ class Candidate extends Model
 
     public function label(): string
     {
-        return 'Paslon No. '.$this->candidate_number;
+        return 'Calon No. '.$this->candidate_number;
     }
 }

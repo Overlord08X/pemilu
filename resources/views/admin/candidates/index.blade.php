@@ -7,7 +7,7 @@
         <div>
             <h1 class="text-xl font-bold text-slate-900">Manajemen Kandidat</h1>
             <p class="text-sm text-slate-500">
-                Kelola pasangan calon beserta visi dan misi untuk pemilihan
+                Kelola calon ketua beserta visi dan misi untuk pemilihan
                 <span class="font-semibold text-slate-700">{{ $election->election_title }}</span>.
             </p>
             @unless ($election->is_active)
@@ -47,7 +47,6 @@
                             </td>
                             <td class="table-td">
                                 <p class="font-semibold text-slate-900">{{ $candidate->name }}</p>
-                                <p class="text-xs text-slate-500">{{ $candidate->vice_name ?: 'Tanpa wakil' }}</p>
                             </td>
                             <td class="table-td max-w-xs">
                                 <p class="line-clamp-2 text-xs text-slate-500">{{ $candidate->vision }}</p>

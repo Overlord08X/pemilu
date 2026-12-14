@@ -115,18 +115,18 @@ class CandidateController extends Controller
                     ->ignore($candidate?->id),
             ],
             'name' => ['required', 'string', 'max:120'],
-            'vice_name' => ['nullable', 'string', 'max:120'],
             'vision' => ['required', 'string', 'max:5000'],
             'mission' => ['required', 'string', 'max:5000'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [], [
             'candidate_number' => 'nomor urut',
-            'name' => 'nama ketua',
-            'vice_name' => 'nama wakil',
+            'name' => 'nama calon ketua',
             'vision' => 'visi',
             'mission' => 'misi',
             'photo' => 'foto',
         ]);
+
+        $data['vice_name'] = null;
 
         if ($request->hasFile('photo')) {
             if ($candidate?->photo) {

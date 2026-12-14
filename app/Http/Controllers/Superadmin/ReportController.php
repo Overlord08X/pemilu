@@ -32,19 +32,18 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($summary) {
             $out = fopen('php://output', 'wb');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['nomor_urut', 'nama_ketua', 'nama_wakil', 'jumlah_suara', 'persentase']);
+            fputcsv($out, ['nomor_urut', 'nama_calon', 'jumlah_suara', 'persentase']);
 
             foreach ($summary['candidates'] as $candidate) {
                 fputcsv($out, [
                     $candidate['number'],
                     $candidate['name'],
-                    $candidate['vice_name'],
                     $candidate['votes'],
                     $candidate['percentage'].'%',
                 ]);
             }
 
-            fputcsv($out, ['TOTAL', '', '', $summary['votes_cast'], $summary['participation'].'% partisipasi']);
+            fputcsv($out, ['TOTAL', '', $summary['votes_cast'], $summary['participation'].'% partisipasi']);
 
             fclose($out);
         }, 'hasil-pemilihan-'.$election->id.'-'.now()->format('YmdHis').'.csv', [

@@ -49,9 +49,6 @@
                     <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
                         <p class="min-w-0 font-semibold text-slate-800">
                             <span class="text-slate-400">No. {{ $candidate['number'] }}</span> &middot; {{ $candidate['name'] }}
-                            @if ($candidate['vice_name'])
-                                <span class="font-normal text-slate-500">&amp; {{ $candidate['vice_name'] }}</span>
-                            @endif
                         </p>
                         <p class="whitespace-nowrap tabular-nums">
                             <span data-votes class="font-bold text-slate-900">{{ $candidate['votes'] }}</span>

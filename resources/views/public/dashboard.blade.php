@@ -98,9 +98,6 @@
                             </span>
                             <div class="min-w-0">
                                 <p class="truncate text-base font-bold sm:text-lg">{{ $candidate['name'] }}</p>
-                                @if ($candidate['vice_name'])
-                                    <p class="truncate text-sm text-slate-400">Wakil: {{ $candidate['vice_name'] }}</p>
-                                @endif
                             </div>
                         </div>
 

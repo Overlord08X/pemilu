@@ -74,7 +74,7 @@
             <thead>
                 <tr>
                     <th class="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-500">No.</th>
-                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-500">Pasangan Calon</th>
+                    <th class="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-500">Calon Ketua</th>
                     <th class="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500">Suara</th>
                     <th class="px-3 py-2 text-right text-xs font-semibold uppercase text-slate-500">Persentase</th>
                 </tr>
@@ -83,12 +83,7 @@
                 @foreach ($summary['candidates'] as $candidate)
                     <tr>
                         <td class="px-3 py-2 font-semibold text-slate-900">{{ $candidate['number'] }}</td>
-                        <td class="px-3 py-2 text-slate-700">
-                            {{ $candidate['name'] }}
-                            @if ($candidate['vice_name'])
-                                <span class="text-slate-500">&amp; {{ $candidate['vice_name'] }}</span>
-                            @endif
-                        </td>
+                        <td class="px-3 py-2 text-slate-700">{{ $candidate['name'] }}</td>
                         <td class="px-3 py-2 text-right font-semibold text-slate-900">{{ number_format($candidate['votes'], 0, ',', '.') }}</td>
                         <td class="px-3 py-2 text-right text-slate-700">{{ $candidate['percentage'] }}%</td>
                     </tr>

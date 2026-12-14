@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4 rounded-2xl bg-white/95 px-4 py-3 text-sm text-slate-700 shadow-sm ring-1 ring-black/5 backdrop-blur dark:bg-slate-900/90 dark:text-slate-300 dark:ring-white/10">
-        Halo, <span class="font-semibold text-slate-900">{{ auth()->user()->name }}</span>. Pilih satu pasangan calon.
+        Halo, <span class="font-semibold text-slate-900">{{ auth()->user()->name }}</span>. Pilih satu calon ketua.
         <span class="mt-1 block text-xs text-slate-500">
             Pemungutan suara ditutup pada {{ \App\Support\DualTime::format($settings->end_time) }}.
         </span>
@@ -28,12 +28,9 @@
                 @endif
 
                 <div class="flex flex-1 flex-col p-4">
-                    <span class="badge self-start bg-indigo-100 text-indigo-700">Paslon No. {{ $candidate->candidate_number }}</span>
+                    <span class="badge self-start bg-indigo-100 text-indigo-700">Calon No. {{ $candidate->candidate_number }}</span>
 
                     <h2 class="mt-2 text-lg font-bold tracking-tight text-slate-900">{{ $candidate->name }}</h2>
-                    @if ($candidate->vice_name)
-                        <p class="text-sm text-slate-500">Wakil: {{ $candidate->vice_name }}</p>
-                    @endif
 
                     <details class="mt-3 rounded-xl bg-slate-50 p-3 text-sm">
                         <summary class="cursor-pointer rounded font-semibold text-indigo-700">Visi &amp; Misi</summary>
@@ -47,7 +44,7 @@
                             class="btn-primary mt-4 w-full"
                             data-choose
                             data-id="{{ $candidate->id }}"
-                            data-label="Paslon No. {{ $candidate->candidate_number }} ({{ $candidate->name }})">
+                            data-label="Calon No. {{ $candidate->candidate_number }} ({{ $candidate->name }})">
                         Pilih Kandidat
                     </button>
                 </div>
