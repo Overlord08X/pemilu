@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ElectionSetting;
+use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -19,6 +20,8 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@pemilu.tech'],
             ['name' => 'Admin PPI Sakarya', 'password' => 'password', 'role' => User::ROLE_ADMIN]
         );
+
+        SiteSetting::currentFresh();
 
         ElectionSetting::firstOrCreate(
             ['election_title' => 'Pemilihan Ketua PPI Sakarya'],
