@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="id" class="h-full">
-@php($site ??= \App\Models\SiteSetting::current())
+@php
+    $site ??= \App\Models\SiteSetting::current();
+@endphp
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

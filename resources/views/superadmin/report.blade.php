@@ -42,7 +42,9 @@
     </div>
 
     <div class="card print-card max-w-3xl p-6">
-        @php($site ??= \App\Models\SiteSetting::current())
+        @php
+            $site ??= \App\Models\SiteSetting::current();
+        @endphp
         <div class="border-b border-slate-200 pb-4 text-center">
             <img src="{{ $site->logoUrl() }}"
                  alt="Logo {{ $site->site_name }}"

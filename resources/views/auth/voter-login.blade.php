@@ -1,6 +1,8 @@
 @extends('layouts.guest')
 
-@php($site ??= \App\Models\SiteSetting::current())
+@php
+    $site ??= \App\Models\SiteSetting::current();
+@endphp
 
 @section('inline-errors', '1')
 @section('title', 'Masuk Memilih')
