@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CandidateController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\VoterController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\Auth\VoterLoginController;
@@ -71,6 +72,9 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    Route::get('/tampilan', [SiteSettingController::class, 'edit'])->name('site.edit');
+    Route::put('/tampilan', [SiteSettingController::class, 'update'])->name('site.update');
 
     Route::resource('candidates', CandidateController::class)->except('show');
 
