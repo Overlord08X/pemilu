@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Candidate;
 use App\Models\ElectionSetting;
 use App\Models\User;
 use App\Models\Vote;
+use App\Support\ElectionResult;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,10 +49,14 @@ class VoteController extends Controller
             'candidate_id' => 'kandidat',
         ]);
 
-        $outcome = DB::transaction(function () use ($request, $data) {
+        $endedEarlyNow = false;
+        $endedElectionId = $settings->id;
+
+        $outcome = DB::transaction(function () use ($request, $data, &$endedEarlyNow, &$endedElectionId) {
             /** @var User $voter */
             $voter = User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
             $election = ElectionSetting::currentFresh();
+            $endedElectionId = $election->id;
 
             if ($voter->hasVotedIn($election)) {
                 return 'voted';
@@ -77,8 +83,22 @@ class VoteController extends Controller
             // Kunci unik (election_id, user_id) mencegah suara ganda meski permintaan berulang.
             $voter->elections()->attach($election->id, ['voted_at' => now()]);
 
+            $totalVoters = User::query()->where('role', User::ROLE_USER)->count();
+            $votedVoters = DB::table('election_user')->where('election_id', $election->id)->count();
+
+            if ($totalVoters > 0 && $votedVoters >= $totalVoters && $election->ended_early_at === null) {
+                $election->forceFill(['ended_early_at' => now()])->save();
+                $endedEarlyNow = true;
+            }
+
             return 'ok';
         });
+
+        if ($endedEarlyNow) {
+            ElectionSetting::clearCache($endedElectionId);
+            ElectionResult::clearCache($endedElectionId);
+            AuditLog::record('election.auto_ended', 'Pemilihan berakhir otomatis karena seluruh pemilih telah menggunakan hak pilih.');
+        }
 
         return match ($outcome) {
             'ok' => redirect()->route('vote.done')

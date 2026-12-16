@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Satu baris = satu pemilihan (mis. Ketua, lalu Sekretaris).
@@ -21,8 +23,15 @@ class ElectionSetting extends Model
         'description',
         'start_time',
         'end_time',
+        'ended_early_at',
         'is_active',
         'show_live_results',
+        'results_confirmed_at',
+        'results_confirmed_by',
+        'results_calculation_mode',
+        'results_denominator',
+        'results_note',
+        'official_percentages',
     ];
 
     protected function casts(): array
@@ -30,8 +39,12 @@ class ElectionSetting extends Model
         return [
             'start_time' => 'datetime',
             'end_time' => 'datetime',
+            'ended_early_at' => 'datetime',
             'is_active' => 'boolean',
             'show_live_results' => 'boolean',
+            'results_confirmed_at' => 'datetime',
+            'results_denominator' => 'integer',
+            'official_percentages' => 'array',
         ];
     }
 
@@ -43,9 +56,18 @@ class ElectionSetting extends Model
         static::deleted(fn () => static::clearCache());
     }
 
-    public static function clearCache(): void
+    public static function clearCache(?int $electionId = null): void
     {
         Cache::forget(self::CURRENT_CACHE_KEY);
+
+        if ($electionId !== null) {
+            Cache::forget(self::allVotedCacheKey($electionId));
+        }
+    }
+
+    public static function allVotedCacheKey(int $electionId): string
+    {
+        return "election_all_voted.{$electionId}";
     }
 
     /**
@@ -90,6 +112,36 @@ class ElectionSetting extends Model
             ->withPivot('voted_at');
     }
 
+    public function confirmer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'results_confirmed_by');
+    }
+
+    public function isResultsConfirmed(): bool
+    {
+        return $this->results_confirmed_at !== null;
+    }
+
+    public function allVotersHaveVoted(): bool
+    {
+        return Cache::remember(
+            self::allVotedCacheKey($this->id),
+            3,
+            function (): bool {
+                $totalVoters = User::query()->where('role', User::ROLE_USER)->count();
+                if ($totalVoters === 0) {
+                    return false;
+                }
+
+                $votedVoters = DB::table('election_user')
+                    ->where('election_id', $this->id)
+                    ->count();
+
+                return $votedVoters >= $totalVoters;
+            }
+        );
+    }
+
     /**
      * @return 'open'|'not_started'|'ended'|'closed'
      */
@@ -103,7 +155,7 @@ class ElectionSetting extends Model
             return 'not_started';
         }
 
-        if (now()->gt($this->end_time)) {
+        if (now()->gt($this->end_time) || $this->ended_early_at !== null || $this->allVotersHaveVoted()) {
             return 'ended';
         }
 

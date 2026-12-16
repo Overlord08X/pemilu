@@ -60,17 +60,23 @@ class ElectionSettingController extends Controller
                 ElectionSetting::query()->whereKeyNot($settings->id)->update(['is_active' => false]);
             }
 
-            $settings->update([
+            $payload = [
                 'election_title' => $data['election_title'],
                 'description' => $data['description'] ?? null,
                 'start_time' => $data['start_time'],
                 'end_time' => $data['end_time'],
                 'is_active' => $activate,
                 'show_live_results' => $request->boolean('show_live_results'),
-            ]);
+            ];
+
+            if ($activate && $settings->ended_early_at !== null && now()->between($data['start_time'], $data['end_time']) && ! $settings->allVotersHaveVoted()) {
+                $payload['ended_early_at'] = null;
+            }
+
+            $settings->update($payload);
         });
 
-        ElectionSetting::clearCache();
+        ElectionSetting::clearCache($settings->id);
         AuditLog::record('settings.update', "Memperbarui konfigurasi pemilihan: {$settings->election_title}.");
 
         return back()->with('status', 'Konfigurasi pemilihan berhasil disimpan.');
@@ -141,11 +147,21 @@ class ElectionSettingController extends Controller
             Vote::query()->where('election_id', $settings->id)->delete();
             DB::table('election_user')->where('election_id', $settings->id)->delete();
 
+            $settings->forceFill([
+                'ended_early_at' => null,
+                'results_confirmed_at' => null,
+                'results_confirmed_by' => null,
+                'results_calculation_mode' => null,
+                'results_denominator' => null,
+                'results_note' => null,
+                'official_percentages' => null,
+            ])->save();
+
             return $count;
         });
 
         ElectionResult::clearCache($settings->id);
-        ElectionSetting::clearCache();
+        ElectionSetting::clearCache($settings->id);
 
         AuditLog::record(
             'election.reset',

@@ -129,6 +129,7 @@ class VoterController extends Controller
             'token' => User::generateToken(),
         ]);
 
+        $this->clearElectionCaches();
         AuditLog::record('voter.create', "Menambahkan pemilih {$voter->name}.");
 
         return redirect()->route('admin.voters.index')
@@ -173,7 +174,7 @@ class VoterController extends Controller
         $name = $voter->name;
         $voter->delete();
 
-        ElectionResult::clearCache(ElectionSetting::current()->id);
+        $this->clearElectionCaches();
         AuditLog::record('voter.delete', "Menghapus pemilih {$label}.");
 
         return back()->with('status', "Pemilih {$name} berhasil dihapus.");
@@ -448,6 +449,7 @@ class VoterController extends Controller
             }
         });
 
+        $this->clearElectionCaches();
         AuditLog::record('voter.import', "Impor CSV: {$created} pemilih ditambahkan, {$skipped} baris dilewati.");
 
         return redirect()->route('admin.voters.index')
@@ -503,7 +505,11 @@ class VoterController extends Controller
         $election = ElectionSetting::current();
         $voter->elections()->detach($election->id);
 
-        ElectionResult::clearCache($election->id);
+        if ($election->ended_early_at !== null) {
+            $election->forceFill(['ended_early_at' => null])->save();
+        }
+
+        $this->clearElectionCaches($election->id);
         AuditLog::record('voter.reset', "Mereset status pemilih {$this->auditLabel($voter)}.");
 
         return back()->with('status', "Status pemilih {$voter->name} berhasil direset.");
@@ -540,6 +546,13 @@ class VoterController extends Controller
                 ];
             })
             ->all();
+    }
+
+    private function clearElectionCaches(?int $electionId = null): void
+    {
+        $id = $electionId ?? ElectionSetting::current()->id;
+        ElectionSetting::clearCache($id);
+        ElectionResult::clearCache($id);
     }
 
     /**
@@ -607,7 +620,7 @@ class VoterController extends Controller
             ]);
         }
 
-        ElectionResult::clearCache(ElectionSetting::current()->id);
+        $this->clearElectionCaches();
         AuditLog::record(
             $auditAction,
             "Menghapus {$deleted} {$scopeLabel}" . ($skippedVoted > 0 ? " ({$skippedVoted} pemilih yang sudah memilih dilewati)." : '.')
