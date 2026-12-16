@@ -12,7 +12,11 @@
             : ($isEnded ? 'Pemungutan Suara Telah Berakhir' : 'Pemungutan Suara Ditutup');
         $message = $isNotStarted
             ? 'Silakan kembali pada waktu yang telah dijadwalkan.'
-            : ($isEnded ? 'Terima kasih atas partisipasi Anda dalam pemilihan ini.' : 'Pemungutan suara sedang ditutup sementara oleh panitia.');
+            : ($isEnded
+                ? ($settings->ended_early_at
+                    ? 'Seluruh pemilih terdaftar telah menggunakan hak pilih sehingga pemungutan suara berakhir lebih awal.'
+                    : 'Terima kasih atas partisipasi Anda dalam pemilihan ini.')
+                : 'Pemungutan suara sedang ditutup sementara oleh panitia.');
     @endphp
 
     <div class="card p-6 text-center sm:p-8">

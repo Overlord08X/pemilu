@@ -22,7 +22,7 @@ class ResultsController extends Controller
 
         return view('vote.results', [
             'settings' => $settings,
-            'summary' => ElectionResult::cachedSummary($settings, 3),
+            'summary' => ElectionResult::publicSummary($settings, 3),
         ]);
     }
 }

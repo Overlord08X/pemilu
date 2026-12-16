@@ -35,11 +35,15 @@ class ReportController extends Controller
             fputcsv($out, ['nomor_urut', 'nama_calon', 'jumlah_suara', 'persentase']);
 
             foreach ($summary['candidates'] as $candidate) {
+                $pct = $summary['confirmed']
+                    ? ($candidate['official_percentage'] ?? $candidate['percentage'])
+                    : $candidate['percentage'];
+
                 fputcsv($out, [
                     $candidate['number'],
                     $candidate['name'],
                     $candidate['votes'],
-                    $candidate['percentage'].'%',
+                    $pct.'%',
                 ]);
             }
 

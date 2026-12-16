@@ -18,18 +18,21 @@ class PublicResultsController extends Controller
         return view('public.dashboard', [
             'settings' => $settings,
             'published' => $published,
+            'confirmed' => $settings->isResultsConfirmed(),
             'state' => $settings->state(),
-            'summary' => $published ? ElectionResult::cachedSummary($settings, 3) : null,
+            'summary' => $published ? ElectionResult::publicSummary($settings, 3) : null,
         ]);
     }
 
     public function stats(): JsonResponse
     {
         $settings = ElectionSetting::current();
+        $confirmed = $settings->isResultsConfirmed();
 
         if (! $settings->show_live_results) {
             return response()->json([
                 'published' => false,
+                'confirmed' => $confirmed,
                 'state' => $settings->state(),
                 'updated_at' => DualTime::clock(now()),
             ]);
@@ -37,9 +40,10 @@ class PublicResultsController extends Controller
 
         return response()->json([
             'published' => true,
+            'confirmed' => $confirmed,
             'state' => $settings->state(),
             'updated_at' => DualTime::clock(now()),
-            'summary' => ElectionResult::cachedSummary($settings, 3),
+            'summary' => ElectionResult::publicSummary($settings, 3),
         ]);
     }
 }

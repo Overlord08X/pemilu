@@ -85,15 +85,29 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @foreach ($summary['candidates'] as $candidate)
+                    @php
+                        $pct = $summary['confirmed'] ? ($candidate['official_percentage'] ?? $candidate['percentage']) : $candidate['percentage'];
+                    @endphp
                     <tr>
                         <td class="px-3 py-2 font-semibold text-slate-900">{{ $candidate['number'] }}</td>
                         <td class="px-3 py-2 text-slate-700">{{ $candidate['name'] }}</td>
                         <td class="px-3 py-2 text-right font-semibold text-slate-900">{{ number_format($candidate['votes'], 0, ',', '.') }}</td>
-                        <td class="px-3 py-2 text-right text-slate-700">{{ $candidate['percentage'] }}%</td>
+                        <td class="px-3 py-2 text-right text-slate-700">{{ $pct }}%</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
+
+        @if ($summary['confirmed'] && $summary['confirmation'])
+            <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+                <span class="font-semibold text-slate-800">{{ $summary['confirmation']['mode_label'] }}</span>
+                &middot; Pembagi: {{ number_format($summary['confirmation']['denominator'], 0, ',', '.') }} suara
+                &middot; Disahkan oleh {{ $summary['confirmation']['confirmed_by'] }} ({{ $summary['confirmation']['confirmed_at'] }})
+                @if ($summary['confirmation']['note'])
+                    <br>Catatan: {{ $summary['confirmation']['note'] }}
+                @endif
+            </div>
+        @endif
 
         <div class="mt-6 flex flex-wrap items-end justify-between gap-4 text-xs text-slate-500">
             <p>Dicetak pada {{ \App\Support\DualTime::format($generatedAt) }}</p>
