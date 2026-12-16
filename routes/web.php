@@ -89,6 +89,7 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::get('/voters/import', [VoterController::class, 'importForm'])->name('voters.import');
     Route::post('/voters/import', [VoterController::class, 'import'])->name('voters.import.store');
     Route::get('/voters/export', [VoterController::class, 'export'])->name('voters.export');
+    Route::get('/voters/export-xlsx', [VoterController::class, 'exportXlsx'])->name('voters.export-xlsx');
     Route::post('/voters/send-all', [VoterController::class, 'sendAllTokens'])->name('voters.send-all-tokens');
     Route::post('/voters/send-selected', [VoterController::class, 'sendSelectedTokens'])->name('voters.send-selected-tokens');
     Route::post('/voters/{voter}/send-token', [VoterController::class, 'sendToken'])->name('voters.send-token');

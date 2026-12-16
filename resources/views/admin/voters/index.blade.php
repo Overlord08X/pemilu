@@ -16,7 +16,29 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.voters.create') }}" class="btn-primary">Tambah Pemilih</a>
             <a href="{{ route('admin.voters.import') }}" class="btn-secondary">Impor CSV</a>
-            <a href="{{ route('admin.voters.export') }}" class="btn-secondary">Ekspor CSV</a>
+            <div class="relative" data-export-menu>
+                <button id="export-menu-btn" type="button" class="btn-secondary"
+                        aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu-panel">
+                    Ekspor Data <span aria-hidden="true">&#9662;</span>
+                </button>
+                <div id="export-menu-panel" role="menu" aria-labelledby="export-menu-btn"
+                     class="card absolute left-0 z-20 mt-2 hidden w-72 p-1.5 shadow-lg sm:left-auto sm:right-0">
+                    <a href="{{ route('admin.voters.export') }}" role="menuitem"
+                       class="block rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <span class="block text-sm font-semibold text-slate-900 dark:text-slate-100">Ekspor Biasa (.csv)</span>
+                        <span class="block text-xs text-slate-500">Format CSV standar tanpa warna.</span>
+                    </a>
+                    <a href="{{ route('admin.voters.export-xlsx') }}" role="menuitem"
+                       class="mt-1 block rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <span class="block text-sm font-semibold text-slate-900 dark:text-slate-100">Ekspor Berwarna (.xlsx Excel)</span>
+                        <span class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                            <span class="inline-block rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">Hijau: Sudah</span>
+                            <span class="inline-block rounded bg-rose-100 px-1.5 py-0.5 font-medium text-rose-700">Merah: Belum</span>
+                            <span>+ waktu</span>
+                        </span>
+                    </a>
+                </div>
+            </div>
             <form method="POST" action="{{ route('admin.voters.send-all-tokens') }}"
                   data-confirm="Kirim email token ke semua {{ number_format($stats['with_email'], 0, ',', '.') }} pemilih yang memiliki email? Pengiriman diproses melalui antrean.">
                 @csrf
@@ -257,5 +279,34 @@
 
         checkboxes.forEach((box) => box.addEventListener('change', syncBulkSelection));
         syncBulkSelection();
+
+        const exportMenu = document.querySelector('[data-export-menu]');
+        const exportBtn = document.getElementById('export-menu-btn');
+        const exportPanel = document.getElementById('export-menu-panel');
+
+        const setExportMenu = (open) => {
+            if (!exportBtn || !exportPanel) return;
+            exportPanel.classList.toggle('hidden', !open);
+            exportBtn.setAttribute('aria-expanded', String(open));
+        };
+
+        exportBtn?.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setExportMenu(exportPanel?.classList.contains('hidden'));
+        });
+
+        exportPanel?.querySelectorAll('a').forEach((item) => {
+            item.addEventListener('click', () => setExportMenu(false));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (exportMenu && !exportMenu.contains(event.target)) {
+                setExportMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setExportMenu(false);
+        });
     </script>
 @endpush

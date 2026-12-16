@@ -7,14 +7,18 @@ use App\Jobs\SendVoterTokenJob;
 use App\Models\AuditLog;
 use App\Models\ElectionSetting;
 use App\Models\User;
+use App\Support\DualTime;
 use App\Support\ElectionResult;
+use App\Support\VoterXlsxExporter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -453,26 +457,22 @@ class VoterController extends Controller
     public function export(): StreamedResponse
     {
         $election = ElectionSetting::current();
-        $votedIds = DB::table('election_user')->where('election_id', $election->id)->pluck('user_id')->all();
+        $rows = $this->voterExportRows($election);
 
-        $voters = User::query()
-            ->where('role', User::ROLE_USER)
-            ->orderBy('name')
-            ->get();
+        AuditLog::record('voter.export', 'Mengekspor '.count($rows).' pemilih beserta token (CSV).');
 
-        AuditLog::record('voter.export', "Mengekspor {$voters->count()} pemilih beserta token.");
-
-        return response()->streamDownload(function () use ($voters, $votedIds) {
+        return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'wb');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['name', 'email', 'token', 'status']);
+            fputcsv($out, ['name', 'email', 'token', 'status', 'waktu_memilih']);
 
-            foreach ($voters as $voter) {
+            foreach ($rows as $row) {
                 fputcsv($out, [
-                    $voter->name,
-                    $voter->identifier,
-                    $voter->token,
-                    in_array($voter->id, $votedIds, true) ? 'Sudah Memilih' : 'Belum Memilih',
+                    $row['name'],
+                    $row['email'],
+                    $row['token'],
+                    $row['status'],
+                    $row['voted_at'],
                 ]);
             }
 
@@ -480,6 +480,19 @@ class VoterController extends Controller
         }, 'daftar-pemilih-'.now()->format('Ymd-His').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    public function exportXlsx(VoterXlsxExporter $exporter): BinaryFileResponse
+    {
+        $election = ElectionSetting::current();
+        $rows = $this->voterExportRows($election);
+        $path = $exporter->createFile($rows);
+
+        AuditLog::record('voter.export_xlsx', 'Mengekspor '.count($rows).' pemilih beserta token ke Excel (.xlsx).');
+
+        return response()->download($path, 'daftar-pemilih-'.now()->format('Ymd-His').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     public function resetStatus(Request $request, User $voter): RedirectResponse
@@ -494,6 +507,39 @@ class VoterController extends Controller
         AuditLog::record('voter.reset', "Mereset status pemilih {$this->auditLabel($voter)}.");
 
         return back()->with('status', "Status pemilih {$voter->name} berhasil direset.");
+    }
+
+    /**
+     * @return list<array{name: string, email: string, token: string, has_voted: bool, status: string, voted_at: string}>
+     */
+    private function voterExportRows(ElectionSetting $election): array
+    {
+        $votedMap = DB::table('election_user')
+            ->where('election_id', $election->id)
+            ->pluck('voted_at', 'user_id');
+
+        $appTimezone = (string) config('app.timezone', DualTime::TZ_TURKEY);
+
+        return User::query()
+            ->where('role', User::ROLE_USER)
+            ->orderBy('name')
+            ->get(['id', 'name', 'identifier', 'token'])
+            ->map(function (User $voter) use ($votedMap, $appTimezone) {
+                $votedAtRaw = $votedMap->get($voter->id);
+                $hasVoted = $votedAtRaw !== null;
+
+                return [
+                    'name' => $voter->name,
+                    'email' => (string) ($voter->identifier ?? ''),
+                    'token' => (string) $voter->token,
+                    'has_voted' => $hasVoted,
+                    'status' => $hasVoted ? 'Sudah Memilih' : 'Belum Memilih',
+                    'voted_at' => $hasVoted
+                        ? DualTime::format(Carbon::parse((string) $votedAtRaw, $appTimezone), 'd M Y H:i')
+                        : '',
+                ];
+            })
+            ->all();
     }
 
     /**
