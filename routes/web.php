@@ -68,6 +68,8 @@ Route::middleware('auth')->get('/hasil', ResultsController::class)->name('result
 Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/statistik', [DashboardController::class, 'stats'])->name('dashboard.stats');
+    Route::post('/konfirmasi-hasil', [DashboardController::class, 'confirmResults'])->name('results.confirm');
+    Route::delete('/konfirmasi-hasil', [DashboardController::class, 'unconfirmResults'])->name('results.unconfirm');
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
