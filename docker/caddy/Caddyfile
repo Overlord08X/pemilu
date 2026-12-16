@@ -35,6 +35,36 @@ www.{$APP_DOMAIN} {
             keepalive_idle_conns 256
         }
     }
+
+    handle_errors {
+        @gateway status 500 502 503 504
+        handle @gateway {
+            rewrite * /_errors/50x.html
+            file_server {
+                root /etc/caddy
+            }
+        }
+        @ratelimit status 429
+        handle @ratelimit {
+            rewrite * /_errors/429.html
+            file_server {
+                root /etc/caddy
+            }
+        }
+        @forbidden status 403
+        handle @forbidden {
+            rewrite * /_errors/403.html
+            file_server {
+                root /etc/caddy
+            }
+        }
+        handle {
+            rewrite * /_errors/404.html
+            file_server {
+                root /etc/caddy
+            }
+        }
+    }
 }
 
 http:// {

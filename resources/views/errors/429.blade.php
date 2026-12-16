@@ -1,15 +1,21 @@
-@extends('layouts.guest')
+@php
+    $retryAfter = isset($exception) && method_exists($exception, 'getHeaders')
+        ? (int) ($exception->getHeaders()['Retry-After'] ?? 15)
+        : 15;
+    $waitHint = $retryAfter > 0
+        ? "Silakan tunggu sekitar {$retryAfter} detik sebelum mencoba mengirim ulang formulir."
+        : 'Silakan tunggu beberapa saat lalu coba kembali.';
+@endphp
 
-@section('title', 'Terlalu Banyak Percobaan')
-@section('subtitle', 'Demi keamanan, permintaan Anda dibatasi sementara.')
-
-@section('content')
-    <div class="text-center">
-        <span class="badge bg-amber-100 text-amber-700">429</span>
-        <h2 class="mt-3 text-lg font-bold text-slate-900">Terlalu Banyak Percobaan</h2>
-        <p class="mt-2 text-sm text-slate-600">
-            Anda telah mencoba terlalu sering. Silakan tunggu sekitar satu menit lalu coba kembali.
-        </p>
-        <a href="{{ route('home') }}" class="btn-primary mt-6">Kembali</a>
-    </div>
-@endsection
+@include('errors.layout', [
+    'code' => 429,
+    'tone' => 'amber',
+    'icon' => 'gauge',
+    'badge' => 'Dibatasi Sementara',
+    'subtitle' => 'Sistem perlindungan lalu lintas sedang menjaga kestabilan server.',
+    'title' => 'Terlalu Banyak Permintaan',
+    'message' => 'Permintaan dari koneksi Anda berlangsung terlalu cepat dalam waktu singkat.',
+    'hint' => $waitHint,
+    'seconds' => min(max($retryAfter, 8), 12),
+    'showReload' => true,
+])

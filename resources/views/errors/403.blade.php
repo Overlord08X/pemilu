@@ -1,13 +1,15 @@
-@extends('layouts.guest')
+@php
+    $customMessage = isset($exception) && method_exists($exception, 'getMessage') ? trim((string) $exception->getMessage()) : '';
+@endphp
 
-@section('title', 'Akses Ditolak')
-@section('subtitle', 'Anda tidak memiliki izin untuk mengakses halaman ini.')
-
-@section('content')
-    <div class="text-center">
-        <span class="badge bg-rose-100 text-rose-700">403</span>
-        <h2 class="mt-3 text-xl font-bold text-slate-900 dark:text-white">Akses Ditolak</h2>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">{{ $exception->getMessage() ?: 'Anda tidak memiliki akses ke halaman ini.' }}</p>
-        <a href="{{ route('home') }}" class="btn-primary mt-6">Kembali ke Halaman Utama</a>
-    </div>
-@endsection
+@include('errors.layout', [
+    'code' => 403,
+    'tone' => 'rose',
+    'icon' => 'shield',
+    'badge' => 'Akses Diblokir',
+    'subtitle' => 'Demi keamanan pemilihan, halaman ini dibatasi.',
+    'title' => 'Akses Ditolak',
+    'message' => $customMessage !== '' ? $customMessage : 'Anda tidak memiliki izin untuk membuka halaman atau menjalankan tindakan ini.',
+    'hint' => 'Jika Anda pemilih, gunakan halaman utama untuk masuk dengan token pemilihan.',
+    'seconds' => 8,
+])

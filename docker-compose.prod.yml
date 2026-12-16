@@ -54,6 +54,7 @@ services:
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./docker/caddy/certs:/etc/caddy/certs:ro
+      - ./docker/nginx/errors:/etc/caddy/_errors:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
