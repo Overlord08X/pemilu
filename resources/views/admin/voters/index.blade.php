@@ -24,6 +24,14 @@
                     Kirim Semua Token
                 </button>
             </form>
+            <form method="POST" action="{{ route('admin.voters.destroy-all') }}"
+                  data-confirm="Hapus semua {{ number_format($stats['total'], 0, ',', '.') }} data pemilih? Pemilih yang sudah memilih akan dilewati. Tindakan ini tidak dapat dibatalkan.">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn-danger" @disabled($stats['total'] === 0)>
+                    Hapus Semua
+                </button>
+            </form>
         </div>
     </div>
 
@@ -65,17 +73,29 @@
 
     <form id="bulk-send-form" method="POST" action="{{ route('admin.voters.send-selected-tokens') }}" data-confirm="Kirim email token ke pemilih yang dipilih?">
         @csrf
+        <div id="bulk-send-inputs"></div>
+    </form>
+
+    <form id="bulk-delete-form" method="POST" action="{{ route('admin.voters.destroy-selected') }}" data-confirm="Hapus pemilih yang dipilih? Tindakan ini tidak dapat dibatalkan.">
+        @csrf
+        @method('DELETE')
+        <div id="bulk-delete-inputs"></div>
     </form>
 
     <div class="card overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3">
             <p class="text-xs text-slate-600">
                 <span id="selected-count" class="font-bold text-slate-900">0</span> pemilih dipilih
-                <span class="hidden sm:inline">&middot; Centang 1, 2, 3, atau lebih pemilih untuk dikirim bersamaan, atau klik Kirim Token per baris.</span>
+                <span class="hidden sm:inline">&middot; Centang baris pemilih untuk kirim token atau hapus terpilih sekaligus.</span>
             </p>
-            <button id="bulk-send-btn" type="submit" form="bulk-send-form" class="btn-primary btn-sm" disabled>
-                Kirim Token Terpilih (<span id="selected-btn-count">0</span>)
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="bulk-send-btn" type="submit" form="bulk-send-form" class="btn-primary btn-sm" disabled>
+                    Kirim Token Terpilih (<span id="selected-email-count">0</span>)
+                </button>
+                <button id="bulk-delete-btn" type="submit" form="bulk-delete-form" class="btn-danger btn-sm" disabled>
+                    Hapus Terpilih (<span id="selected-deletable-count">0</span>)
+                </button>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -85,7 +105,7 @@
                         <th scope="col" class="table-th w-10">
                             <input id="select-all-voters" type="checkbox"
                                    class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                                   aria-label="Pilih semua pemilih yang punya email di tampilan ini">
+                                   aria-label="Pilih semua pemilih di tampilan ini">
                         </th>
                         <th scope="col" class="table-th">Nama</th>
                         <th scope="col" class="table-th">Email</th>
@@ -103,13 +123,12 @@
                         <tr>
                             <td class="table-td">
                                 <input type="checkbox"
-                                       name="voter_ids[]"
                                        value="{{ $voter->id }}"
-                                       form="bulk-send-form"
                                        data-voter-checkbox
-                                       @disabled(! $hasEmail)
+                                       data-has-email="{{ $hasEmail ? '1' : '0' }}"
+                                       data-has-voted="{{ $hasVoted ? '1' : '0' }}"
                                        aria-label="Pilih {{ $voter->name }}"
-                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40">
+                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             </td>
                             <td class="table-td font-semibold text-slate-900">{{ $voter->name }}</td>
                             <td class="table-td">
@@ -144,14 +163,16 @@
                                         </button>
                                     </form>
                                     <a href="{{ route('admin.voters.edit', $voter) }}" class="btn-secondary btn-sm">Ubah</a>
-                                    <form method="POST" action="{{ route('admin.voters.reset', $voter) }}"
-                                          data-confirm="Atur ulang status pemilih {{ $voter->name }}? Pemilih akan dapat memilih kembali. Catatan: suara sebelumnya tidak dapat dihapus karena bersifat anonim — gunakan fitur 'Atur Ulang Data Pemilihan' di Pengaturan jika ingin menghapus seluruh suara.">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="btn-secondary btn-sm" @disabled(! $hasVoted)>
-                                            Atur Ulang Status
-                                        </button>
-                                    </form>
+                                    @if (auth()->user()->isSuperadmin())
+                                        <form method="POST" action="{{ route('admin.voters.reset', $voter) }}"
+                                              data-confirm="Atur ulang status pemilih {{ $voter->name }}? Pemilih akan dapat memilih kembali. Catatan: suara sebelumnya tidak dapat dihapus karena bersifat anonim — gunakan fitur 'Atur Ulang Data Pemilihan' di Pengaturan jika ingin menghapus seluruh suara.">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn-secondary btn-sm" @disabled(! $hasVoted)>
+                                                Atur Ulang Status
+                                            </button>
+                                        </form>
+                                    @endif
                                     <form method="POST" action="{{ route('admin.voters.destroy', $voter) }}"
                                           data-confirm="Hapus pemilih {{ $voter->name }}? Tindakan ini tidak dapat dibatalkan.">
                                         @csrf
@@ -181,23 +202,49 @@
 @push('scripts')
     <script>
         const selectAll = document.getElementById('select-all-voters');
-        const checkboxes = Array.from(document.querySelectorAll('[data-voter-checkbox]:not(:disabled)'));
+        const checkboxes = Array.from(document.querySelectorAll('[data-voter-checkbox]'));
         const selectedCount = document.getElementById('selected-count');
-        const selectedBtnCount = document.getElementById('selected-btn-count');
+        const selectedEmailCount = document.getElementById('selected-email-count');
+        const selectedDeletableCount = document.getElementById('selected-deletable-count');
         const bulkSendBtn = document.getElementById('bulk-send-btn');
+        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
         const bulkSendForm = document.getElementById('bulk-send-form');
+        const bulkDeleteForm = document.getElementById('bulk-delete-form');
+        const bulkSendInputs = document.getElementById('bulk-send-inputs');
+        const bulkDeleteInputs = document.getElementById('bulk-delete-inputs');
+
+        const populateHiddenIds = (container, ids) => {
+            container.replaceChildren(...ids.map((id) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'voter_ids[]';
+                input.value = id;
+                return input;
+            }));
+        };
 
         const syncBulkSelection = () => {
-            const checked = checkboxes.filter((box) => box.checked).length;
-            selectedCount.textContent = String(checked);
-            selectedBtnCount.textContent = String(checked);
-            bulkSendBtn.disabled = checked === 0;
-            bulkSendForm.dataset.confirm = `Kirim email token ke ${checked} pemilih terpilih?`;
+            const checkedBoxes = checkboxes.filter((box) => box.checked);
+            const emailIds = checkedBoxes.filter((box) => box.dataset.hasEmail === '1').map((box) => box.value);
+            const deletableIds = checkedBoxes.filter((box) => box.dataset.hasVoted === '0').map((box) => box.value);
+
+            selectedCount.textContent = String(checkedBoxes.length);
+            selectedEmailCount.textContent = String(emailIds.length);
+            selectedDeletableCount.textContent = String(deletableIds.length);
+
+            bulkSendBtn.disabled = emailIds.length === 0;
+            bulkDeleteBtn.disabled = deletableIds.length === 0;
+
+            bulkSendForm.dataset.confirm = `Kirim email token ke ${emailIds.length} pemilih terpilih?`;
+            bulkDeleteForm.dataset.confirm = `Hapus ${deletableIds.length} pemilih terpilih? Tindakan ini tidak dapat dibatalkan.`;
+
+            populateHiddenIds(bulkSendInputs, emailIds);
+            populateHiddenIds(bulkDeleteInputs, deletableIds);
 
             if (selectAll) {
                 selectAll.disabled = checkboxes.length === 0;
-                selectAll.checked = checkboxes.length > 0 && checked === checkboxes.length;
-                selectAll.indeterminate = checked > 0 && checked < checkboxes.length;
+                selectAll.checked = checkboxes.length > 0 && checkedBoxes.length === checkboxes.length;
+                selectAll.indeterminate = checkedBoxes.length > 0 && checkedBoxes.length < checkboxes.length;
             }
         };
 

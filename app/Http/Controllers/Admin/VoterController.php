@@ -7,6 +7,8 @@ use App\Jobs\SendVoterTokenJob;
 use App\Models\AuditLog;
 use App\Models\ElectionSetting;
 use App\Models\User;
+use App\Support\ElectionResult;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -167,9 +169,30 @@ class VoterController extends Controller
         $name = $voter->name;
         $voter->delete();
 
+        ElectionResult::clearCache(ElectionSetting::current()->id);
         AuditLog::record('voter.delete', "Menghapus pemilih {$label}.");
 
         return back()->with('status', "Pemilih {$name} berhasil dihapus.");
+    }
+
+    public function destroySelected(Request $request): RedirectResponse
+    {
+        $selectedIds = $this->validatedSelectedIds($request);
+
+        return $this->deleteMatchingVoters(
+            User::query()->where('role', User::ROLE_USER)->whereIn('id', $selectedIds),
+            'voter.delete_selected',
+            'pemilih terpilih'
+        );
+    }
+
+    public function destroyAll(): RedirectResponse
+    {
+        return $this->deleteMatchingVoters(
+            User::query()->where('role', User::ROLE_USER),
+            'voter.delete_all',
+            'seluruh pemilih'
+        );
     }
 
     public function sendToken(User $voter): RedirectResponse
@@ -205,17 +228,11 @@ class VoterController extends Controller
 
     public function sendSelectedTokens(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'voter_ids' => ['required', 'array', 'min:1'],
-            'voter_ids.*' => ['integer'],
-        ], [
-            'voter_ids.required' => 'Pilih minimal satu pemilih terlebih dahulu.',
-            'voter_ids.min' => 'Pilih minimal satu pemilih terlebih dahulu.',
-        ]);
+        $selectedIds = $this->validatedSelectedIds($request);
 
         $selected = User::query()
             ->where('role', User::ROLE_USER)
-            ->whereIn('id', array_unique($data['voter_ids']))
+            ->whereIn('id', $selectedIds)
             ->orderBy('name')
             ->get();
 
@@ -465,16 +482,97 @@ class VoterController extends Controller
         ]);
     }
 
-    public function resetStatus(User $voter): RedirectResponse
+    public function resetStatus(Request $request, User $voter): RedirectResponse
     {
+        abort_unless($request->user()?->isSuperadmin(), 403, 'Hanya Superadmin yang dapat mengatur ulang status pemilih.');
         abort_unless($voter->role === User::ROLE_USER, 404);
 
         $election = ElectionSetting::current();
         $voter->elections()->detach($election->id);
 
+        ElectionResult::clearCache($election->id);
         AuditLog::record('voter.reset', "Mereset status pemilih {$this->auditLabel($voter)}.");
 
         return back()->with('status', "Status pemilih {$voter->name} berhasil direset.");
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function validatedSelectedIds(Request $request): array
+    {
+        $data = $request->validate([
+            'voter_ids' => ['required', 'array', 'min:1'],
+            'voter_ids.*' => ['integer'],
+        ], [
+            'voter_ids.required' => 'Pilih minimal satu pemilih terlebih dahulu.',
+            'voter_ids.min' => 'Pilih minimal satu pemilih terlebih dahulu.',
+        ]);
+
+        return array_values(array_unique(array_map('intval', $data['voter_ids'])));
+    }
+
+    private function deleteMatchingVoters(Builder $baseQuery, string $auditAction, string $scopeLabel): RedirectResponse
+    {
+        $totalTarget = 0;
+
+        $deleted = DB::transaction(function () use ($baseQuery, &$totalTarget) {
+            $targetIds = (clone $baseQuery)->lockForUpdate()->pluck('id')->all();
+            $totalTarget = count($targetIds);
+
+            if ($totalTarget === 0) {
+                return 0;
+            }
+
+            $votedIds = [];
+            foreach (array_chunk($targetIds, 500) as $chunk) {
+                $chunkVoted = DB::table('election_user')
+                    ->whereIn('user_id', $chunk)
+                    ->distinct()
+                    ->pluck('user_id')
+                    ->all();
+                array_push($votedIds, ...$chunkVoted);
+            }
+
+            $deletableIds = array_values(array_diff($targetIds, array_unique($votedIds)));
+            $removed = 0;
+
+            foreach (array_chunk($deletableIds, 500) as $chunk) {
+                $removed += User::query()
+                    ->where('role', User::ROLE_USER)
+                    ->whereIn('id', $chunk)
+                    ->delete();
+            }
+
+            return $removed;
+        });
+
+        if ($totalTarget === 0) {
+            return back()->withErrors([
+                'voter' => "Belum ada data {$scopeLabel} untuk dihapus.",
+            ]);
+        }
+
+        $skippedVoted = $totalTarget - $deleted;
+
+        if ($deleted === 0) {
+            return back()->withErrors([
+                'voter' => 'Semua pemilih yang dipilih sudah menggunakan hak pilih dan tidak dapat dihapus. Gunakan menu Pengaturan Pemilihan jika ingin mereset data pemilihan.',
+            ]);
+        }
+
+        ElectionResult::clearCache(ElectionSetting::current()->id);
+        AuditLog::record(
+            $auditAction,
+            "Menghapus {$deleted} {$scopeLabel}" . ($skippedVoted > 0 ? " ({$skippedVoted} pemilih yang sudah memilih dilewati)." : '.')
+        );
+
+        $message = "{$deleted} data pemilih berhasil dihapus.";
+        if ($skippedVoted > 0) {
+            $message .= " {$skippedVoted} pemilih yang sudah memilih dilewati.";
+        }
+
+        return back()->with('status', $message);
     }
 
     private function validated(Request $request, ?User $voter = null): array

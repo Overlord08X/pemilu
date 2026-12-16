@@ -83,6 +83,8 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('/voters', [VoterController::class, 'store'])->name('voters.store');
     Route::get('/voters/{voter}/edit', [VoterController::class, 'edit'])->name('voters.edit');
     Route::put('/voters/{voter}', [VoterController::class, 'update'])->name('voters.update');
+    Route::delete('/voters/all', [VoterController::class, 'destroyAll'])->name('voters.destroy-all');
+    Route::delete('/voters/selected', [VoterController::class, 'destroySelected'])->name('voters.destroy-selected');
     Route::delete('/voters/{voter}', [VoterController::class, 'destroy'])->name('voters.destroy');
     Route::get('/voters/import', [VoterController::class, 'importForm'])->name('voters.import');
     Route::post('/voters/import', [VoterController::class, 'import'])->name('voters.import.store');
@@ -90,7 +92,9 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::post('/voters/send-all', [VoterController::class, 'sendAllTokens'])->name('voters.send-all-tokens');
     Route::post('/voters/send-selected', [VoterController::class, 'sendSelectedTokens'])->name('voters.send-selected-tokens');
     Route::post('/voters/{voter}/send-token', [VoterController::class, 'sendToken'])->name('voters.send-token');
-    Route::patch('/voters/{voter}/reset', [VoterController::class, 'resetStatus'])->name('voters.reset');
+    Route::patch('/voters/{voter}/reset', [VoterController::class, 'resetStatus'])
+        ->middleware('role:superadmin')
+        ->name('voters.reset');
 });
 
 Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
