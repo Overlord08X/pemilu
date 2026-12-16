@@ -69,7 +69,7 @@ class ElectionSettingController extends Controller
                 'show_live_results' => $request->boolean('show_live_results'),
             ];
 
-            if ($activate && $settings->ended_early_at !== null && now()->between($data['start_time'], $data['end_time']) && ! $settings->allVotersHaveVoted()) {
+            if ($request->boolean('reopen_election') && ! $settings->allVotersHaveVoted()) {
                 $payload['ended_early_at'] = null;
             }
 
@@ -77,6 +77,7 @@ class ElectionSettingController extends Controller
         });
 
         ElectionSetting::clearCache($settings->id);
+        ElectionResult::clearCache($settings->id);
         AuditLog::record('settings.update', "Memperbarui konfigurasi pemilihan: {$settings->election_title}.");
 
         return back()->with('status', 'Konfigurasi pemilihan berhasil disimpan.');
@@ -95,10 +96,47 @@ class ElectionSettingController extends Controller
             $election->update(['is_active' => true]);
         });
 
-        ElectionSetting::clearCache();
+        ElectionSetting::clearCache($election->id);
+        ElectionResult::clearCache($election->id);
         AuditLog::record('election.activate', "Mengaktifkan pemilihan: {$election->election_title}.");
 
         return back()->with('status', "Pemilihan \"{$election->election_title}\" sekarang aktif.");
+    }
+
+    public function endNow(ElectionSetting $election): RedirectResponse
+    {
+        if (! $election->is_active) {
+            return back()->withErrors([
+                'election' => "Pemilihan \"{$election->election_title}\" sedang tidak aktif.",
+            ]);
+        }
+
+        if ($election->state() === 'ended') {
+            return back()->with('status', "Pemilihan \"{$election->election_title}\" sudah berstatus Selesai.");
+        }
+
+        $election->forceFill(['ended_early_at' => now()])->save();
+
+        ElectionSetting::clearCache($election->id);
+        ElectionResult::clearCache($election->id);
+        AuditLog::record('election.end_now', "Mengakhiri pemilihan lebih awal: {$election->election_title}.");
+
+        return back()->with('status', "Pemilihan \"{$election->election_title}\" diakhiri. Konfirmasi hasil persentase kini tersedia di Dasbor.");
+    }
+
+    public function deactivate(ElectionSetting $election): RedirectResponse
+    {
+        if (! $election->is_active) {
+            return back()->with('status', "Pemilihan \"{$election->election_title}\" sudah nonaktif.");
+        }
+
+        $election->update(['is_active' => false]);
+
+        ElectionSetting::clearCache($election->id);
+        ElectionResult::clearCache($election->id);
+        AuditLog::record('election.deactivate', "Menonaktifkan sementara pemilihan: {$election->election_title}.");
+
+        return back()->with('status', "Pemilihan \"{$election->election_title}\" dinonaktifkan sementara (status: Ditutup).");
     }
 
     public function destroy(ElectionSetting $election): RedirectResponse

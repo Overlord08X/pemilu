@@ -151,11 +151,15 @@ class ElectionSetting extends Model
             return 'closed';
         }
 
+        if ($this->ended_early_at !== null || now()->gt($this->end_time)) {
+            return 'ended';
+        }
+
         if (now()->lt($this->start_time)) {
             return 'not_started';
         }
 
-        if (now()->gt($this->end_time) || $this->ended_early_at !== null || $this->allVotersHaveVoted()) {
+        if ($this->allVotersHaveVoted()) {
             return 'ended';
         }
 

@@ -83,6 +83,19 @@
                     <span class="block text-xs text-slate-500">Pemilih yang sudah memilih selalu dapat melihat hasil.</span>
                 </span>
             </label>
+
+            @if ($settings->ended_early_at !== null)
+                <label class="flex items-start gap-3 text-sm">
+                    <input type="checkbox" name="reopen_election" value="1" @checked(old('reopen_election'))
+                           class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    <span>
+                        <span class="font-semibold text-slate-800">Buka kembali pemungutan suara</span>
+                        <span class="block text-xs text-slate-500">
+                            Hapus penanda selesai lebih awal ({{ \App\Support\DualTime::format($settings->ended_early_at) }}) jika ingin melanjutkan pemungutan suara.
+                        </span>
+                    </span>
+                </label>
+            @endif
         </div>
 
         <div class="border-t border-slate-100 pt-4">
@@ -142,10 +155,10 @@
         </div>
     </form>
 
-    <div class="card mt-5 max-w-2xl overflow-hidden">
+    <div class="card mt-5 max-w-4xl overflow-hidden">
         <div class="border-b border-slate-100 p-5">
             <h2 class="text-base font-bold text-slate-900">Daftar Pemilihan</h2>
-            <p class="mt-1 text-sm text-slate-600">Arsip hasil tetap tersimpan. Aktifkan satu pemilihan untuk membuka bilik suara.</p>
+            <p class="mt-1 text-sm text-slate-600">Arsip hasil tetap tersimpan. Kelola status aktif, hentikan sementara, atau akhiri pemilihan dari daftar ini.</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -176,11 +189,25 @@
                             <td class="table-td tabular-nums">{{ $election->candidates_count }}</td>
                             <td class="table-td tabular-nums">{{ $election->votes_count }}</td>
                             <td class="table-td">
-                                <div class="flex items-center justify-end gap-1.5">
+                                <div class="flex flex-wrap items-center justify-end gap-1.5">
                                     <a href="{{ route('admin.candidates.index', ['election_id' => $election->id]) }}"
                                        class="btn-secondary btn-sm">Kandidat</a>
                                     @if ($election->is_active)
                                         <span class="badge bg-indigo-100 text-indigo-700">Aktif</span>
+                                        @if ($election->state() !== 'ended')
+                                            <form method="POST" action="{{ route('superadmin.elections.end', $election) }}"
+                                                  data-confirm="Akhiri pemilihan {{ $election->election_title }} sekarang? Status akan langsung menjadi Selesai sehingga pemilih tidak bisa lagi memilih dan konfirmasi persentase hasil di Dasbor langsung dibuka.">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn-danger btn-sm">Akhiri Sekarang</button>
+                                            </form>
+                                        @endif
+                                        <form method="POST" action="{{ route('superadmin.elections.deactivate', $election) }}"
+                                              data-confirm="Nonaktifkan pemilihan {{ $election->election_title }}? Bilik suara akan ditutup sementara (status menjadi Ditutup dan dapat diaktifkan kembali nanti).">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn-secondary btn-sm">Nonaktifkan</button>
+                                        </form>
                                     @else
                                         <form method="POST" action="{{ route('superadmin.elections.activate', $election) }}"
                                               data-confirm="Aktifkan pemilihan {{ $election->election_title }}? Pemilihan lain akan dinonaktifkan.">

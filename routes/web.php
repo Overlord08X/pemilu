@@ -108,6 +108,8 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
     Route::put('/pengaturan', [ElectionSettingController::class, 'update'])->name('settings.update');
     Route::post('/pemilihan', [ElectionSettingController::class, 'store'])->name('elections.store');
     Route::patch('/pemilihan/{election}/aktifkan', [ElectionSettingController::class, 'activate'])->name('elections.activate');
+    Route::patch('/pemilihan/{election}/akhiri', [ElectionSettingController::class, 'endNow'])->name('elections.end');
+    Route::patch('/pemilihan/{election}/nonaktifkan', [ElectionSettingController::class, 'deactivate'])->name('elections.deactivate');
     Route::delete('/pemilihan/{election}', [ElectionSettingController::class, 'destroy'])->name('elections.destroy');
     Route::post('/reset-data', [ElectionSettingController::class, 'resetData'])->name('reset');
 
