@@ -66,7 +66,7 @@ class ElectionSettingController extends Controller
                 'start_time' => $data['start_time'],
                 'end_time' => $data['end_time'],
                 'is_active' => $activate,
-                'show_live_results' => $request->boolean('show_live_results'),
+                'show_live_results' => false,
             ];
 
             if ($request->boolean('reopen_election') && ! $settings->allVotersHaveVoted()) {
@@ -218,7 +218,6 @@ class ElectionSettingController extends Controller
             'start_time' => ['required', 'date'],
             'end_time' => ['required', 'date', 'after:start_time'],
             'is_active' => ['nullable', 'boolean'],
-            'show_live_results' => ['nullable', 'boolean'],
         ], [], [
             'election_title' => 'judul pemilihan',
             'description' => 'deskripsi',

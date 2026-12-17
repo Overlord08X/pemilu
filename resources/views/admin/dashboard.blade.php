@@ -17,6 +17,9 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('projector.dashboard') }}" target="_blank" rel="noopener" class="btn-secondary btn-sm">
+                Buka Layar Proyektor &#8599;
+            </a>
             <span id="election-state-badge" class="badge {{ $state === 'open' ? 'bg-indigo-100 text-indigo-700' : ($state === 'ended' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700') }}">
                 {{ $election->stateLabel() }}
             </span>
@@ -85,13 +88,13 @@
     <div class="card mt-5 p-5">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-                <h2 class="text-base font-bold text-slate-900">Konfirmasi &amp; Transparansi Persentase Publik</h2>
+                <h2 class="text-base font-bold text-slate-900">Konfirmasi &amp; Transparansi Persentase Layar Proyektor</h2>
                 <p class="mt-0.5 text-xs text-slate-500">
-                    Sebelum dikonfirmasi, layar publik hanya menampilkan jumlah suara masuk dan foto kandidat tanpa persentase (%).
+                    Sebelum dikonfirmasi, Layar Proyektor hanya menampilkan jumlah suara masuk dan foto kandidat tanpa persentase (%). Halaman ini hanya dapat diakses admin/superadmin.
                 </p>
             </div>
             @if ($summary['confirmed'])
-                <span class="badge bg-emerald-100 text-emerald-700">Sudah Dikonfirmasi &amp; Publik</span>
+                <span class="badge bg-emerald-100 text-emerald-700">Sudah Dikonfirmasi di Proyektor</span>
             @elseif ($canConfirm)
                 <span class="badge bg-amber-100 text-amber-700">Menunggu Konfirmasi</span>
             @else
@@ -109,7 +112,7 @@
             @if ($summary['confirmed'] && $summary['confirmation'])
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 dark:border-emerald-500/30">
                     <div>
-                        <p class="font-bold">Hasil resmi sedang ditampilkan secara transparan ke publik.</p>
+                        <p class="font-bold">Hasil resmi sedang ditampilkan di Layar Proyektor.</p>
                         <p class="mt-0.5">
                             Metode: <span class="font-semibold">{{ $summary['confirmation']['mode_label'] }}</span>
                             &middot; Pembagi: {{ number_format($summary['confirmation']['denominator'], 0, ',', '.') }} suara
@@ -117,21 +120,21 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{{ route('public.dashboard') }}" target="_blank" rel="noopener" class="btn-secondary btn-sm">
-                            Lihat Layar Publik &#8599;
+                        <a href="{{ route('projector.dashboard') }}" target="_blank" rel="noopener" class="btn-secondary btn-sm">
+                            Buka Layar Proyektor &#8599;
                         </a>
                         <form method="POST" action="{{ route('admin.results.unconfirm') }}"
-                              data-confirm="Tarik kembali publikasi persentase resmi dari layar publik? Halaman publik akan kembali hanya menampilkan jumlah suara.">
+                              data-confirm="Tarik kembali persentase resmi dari Layar Proyektor? Layar Proyektor akan kembali hanya menampilkan jumlah suara.">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn-danger btn-sm">Tarik Publikasi</button>
+                            <button type="submit" class="btn-danger btn-sm">Tarik dari Proyektor</button>
                         </form>
                     </div>
                 </div>
             @endif
 
             <form method="POST" action="{{ route('admin.results.confirm') }}" class="mt-4 space-y-4"
-                  data-confirm="Konfirmasi perhitungan persentase dan tampilkan hasilnya secara transparan ke halaman publik?">
+                  data-confirm="Konfirmasi perhitungan persentase dan tampilkan hasilnya di Layar Proyektor?">
                 @csrf
 
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -160,7 +163,7 @@
                         <input id="denominator" type="number" name="denominator" min="1" max="10000000"
                                value="{{ $defaultDenominator > 0 ? $defaultDenominator : '' }}"
                                placeholder="{{ $summary['votes_cast'] }}" class="input" data-calc-denominator>
-                        <p class="hint">Bawaan: {{ number_format($summary['votes_cast'], 0, ',', '.') }} total suara masuk. Ditampilkan transparan di layar publik.</p>
+                        <p class="hint">Bawaan: {{ number_format($summary['votes_cast'], 0, ',', '.') }} total suara masuk. Ditampilkan transparan di Layar Proyektor.</p>
                     </div>
                     <div class="flex flex-col justify-end">
                         <div class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm">
@@ -224,9 +227,9 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                     <button type="submit" class="btn-primary">
-                        {{ $summary['confirmed'] ? 'Perbarui & Publikasikan Hasil' : 'Konfirmasi & Tampilkan ke Publik' }}
+                        {{ $summary['confirmed'] ? 'Perbarui Tampilan Proyektor' : 'Konfirmasi & Tampilkan di Proyektor' }}
                     </button>
-                    <span class="text-xs text-slate-500">Semua angka suara, pembagi, dan catatan dapat dilihat publik.</span>
+                    <span class="text-xs text-slate-500">Hanya admin dan superadmin yang dapat membuka Layar Proyektor.</span>
                 </div>
             </form>
         @endif

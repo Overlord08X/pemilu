@@ -12,6 +12,5 @@
     'message' => 'Layanan belum dapat merespons dengan sempurna saat ini.',
     'hint' => 'Anda akan diarahkan ke halaman utama secara otomatis dalam beberapa detik.',
     'seconds' => 10,
-    'showDashboard' => false,
     'showReload' => true,
 ])

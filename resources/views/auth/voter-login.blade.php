@@ -43,11 +43,7 @@
         {{ $site->voter_login_note }}
     </p>
 
-    <div class="mt-5 border-t border-slate-200 pt-4">
-        <a href="{{ route('public.dashboard') }}" class="btn-secondary w-full">Lihat Hasil Pemilihan</a>
-    </div>
-
-    <div class="mt-4 text-center">
+    <div class="mt-5 border-t border-slate-200 pt-4 text-center">
         <a href="{{ route('staff.login') }}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
             Masuk sebagai admin
         </a>

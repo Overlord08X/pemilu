@@ -8,6 +8,5 @@
     'message' => 'Permintaan Anda belum dapat diproses karena kendala teknis sementara di server.',
     'hint' => 'Data pemilihan tetap aman. Anda akan diarahkan kembali ke halaman utama.',
     'seconds' => 10,
-    'showDashboard' => false,
     'showReload' => true,
 ])

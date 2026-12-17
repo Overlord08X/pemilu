@@ -8,6 +8,5 @@
     'message' => 'Sistem sedang sibuk atau menjalani pemeliharaan singkat agar tetap stabil.',
     'hint' => 'Silakan tunggu sejenak; Anda akan diarahkan kembali ke halaman utama.',
     'seconds' => 10,
-    'showDashboard' => false,
     'showReload' => true,
 ])

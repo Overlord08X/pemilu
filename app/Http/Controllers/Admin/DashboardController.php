@@ -90,7 +90,7 @@ class DashboardController extends Controller
         }
 
         $election->forceFill([
-            'show_live_results' => true,
+            'show_live_results' => false,
             'results_confirmed_at' => now(),
             'results_confirmed_by' => $request->user()->id,
             'results_calculation_mode' => $data['mode'],
@@ -105,10 +105,10 @@ class DashboardController extends Controller
         $modeLabel = $data['mode'] === 'manual' ? 'manual panitia' : 'otomatis sistem';
         AuditLog::record(
             'election.confirm_results',
-            "Mengonfirmasi & mempublikasikan persentase hasil ({$modeLabel}) untuk {$election->election_title}."
+            "Mengonfirmasi persentase hasil ({$modeLabel}) untuk Layar Proyektor {$election->election_title}."
         );
 
-        return back()->with('status', 'Perhitungan persentase berhasil dikonfirmasi dan ditampilkan secara transparan ke publik.');
+        return back()->with('status', 'Perhitungan persentase berhasil dikonfirmasi dan ditampilkan di Layar Proyektor.');
     }
 
     public function unconfirmResults(): RedirectResponse
@@ -129,10 +129,10 @@ class DashboardController extends Controller
 
         AuditLog::record(
             'election.unconfirm_results',
-            "Menarik kembali publikasi persentase resmi untuk {$election->election_title}."
+            "Menarik kembali tampilan persentase resmi dari Layar Proyektor untuk {$election->election_title}."
         );
 
-        return back()->with('status', 'Publikasi persentase resmi ditarik kembali. Halaman publik kembali hanya menampilkan jumlah suara.');
+        return back()->with('status', 'Tampilan persentase resmi ditarik kembali. Layar Proyektor kembali hanya menampilkan jumlah suara.');
     }
 
     private function canConfirm(ElectionSetting $election, array $summary): bool

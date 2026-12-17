@@ -39,8 +39,8 @@
                class="nav-link {{ request()->routeIs('admin.site.*') ? 'nav-link-active' : '' }}">Tampilan Situs</a>
             <a href="{{ route('admin.profile.edit') }}" @if (request()->routeIs('admin.profile.*')) aria-current="page" @endif
                class="nav-link {{ request()->routeIs('admin.profile.*') ? 'nav-link-active' : '' }}">Profil Saya</a>
-            <a href="{{ route('public.dashboard') }}" target="_blank" rel="noopener" class="nav-link">
-                Layar Publik <span class="ml-auto text-xs text-slate-400" aria-hidden="true">&#8599;</span>
+            <a href="{{ route('projector.dashboard') }}" target="_blank" rel="noopener" class="nav-link">
+                Layar Proyektor <span class="ml-auto text-xs text-slate-400" aria-hidden="true">&#8599;</span>
             </a>
 
             @if (auth()->user()->isSuperadmin())

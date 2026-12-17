@@ -45,14 +45,7 @@
         $homeUrl = '/';
     }
 
-    try {
-        $dashboardUrl = route('public.dashboard');
-    } catch (\Throwable) {
-        $dashboardUrl = '/dashboard';
-    }
-
     $redirectSeconds = max(3, (int) ($seconds ?? 8));
-    $showDashboardLink = $showDashboard ?? ($statusCode < 500 && $statusCode !== 503);
     $showReloadButton = $showReload ?? ($statusCode >= 500 || in_array($statusCode, [419, 429], true));
     $hasViteBuild = file_exists(public_path('build/manifest.json'));
 @endphp
@@ -197,19 +190,10 @@
                         <span>Kembali ke Halaman Utama</span>
                     </a>
 
-                    @if ($showDashboardLink || $showReloadButton)
-                        <div class="grid gap-2.5 {{ ($showDashboardLink && $showReloadButton) ? 'sm:grid-cols-2' : '' }}">
-                            @if ($showDashboardLink)
-                                <a href="{{ $dashboardUrl }}" class="btn-secondary w-full">
-                                    Lihat Dashboard
-                                </a>
-                            @endif
-                            @if ($showReloadButton)
-                                <button type="button" onclick="window.location.reload()" class="btn-secondary w-full">
-                                    Muat Ulang
-                                </button>
-                            @endif
-                        </div>
+                    @if ($showReloadButton)
+                        <button type="button" onclick="window.location.reload()" class="btn-secondary w-full">
+                            Muat Ulang
+                        </button>
                     @endif
                 </div>
             </div>

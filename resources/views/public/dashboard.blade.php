@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#020617">
     <link rel="icon" type="image/png" href="{{ $site->faviconUrl() }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
-    <title>Hasil Pemilihan &middot; {{ $settings->election_title }}</title>
+    <title>Layar Proyektor &middot; {{ $settings->election_title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.theme-script')
 </head>
@@ -34,7 +34,7 @@
                  alt="Logo {{ $site->site_name }}"
                  class="h-14 w-14 shrink-0 rounded-full bg-white object-contain shadow-lg ring-2 ring-white/15 sm:h-16 sm:w-16">
             <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-indigo-400">Hasil Pemilihan &middot; {{ $site->site_name }}</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-indigo-400">Layar Proyektor &middot; {{ $site->site_name }}</p>
                 <h1 class="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{{ $settings->election_title }}</h1>
                 <p class="mt-2 text-sm text-slate-400">
                     {{ \App\Support\DualTime::range($settings->start_time, $settings->end_time) }}
@@ -53,6 +53,10 @@
                     <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span> Langsung
                 </span>
             @endif
+            <button type="button" data-fullscreen-toggle
+                    class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 transition hover:bg-white/15">
+                Layar Penuh
+            </button>
         </div>
     </header>
 
@@ -205,7 +209,7 @@
                 @if ($confirmed)
                     Hasil resmi dikonfirmasi panitia &middot; diperbarui otomatis setiap 10 detik.
                 @else
-                    Menampilkan jumlah suara masuk &amp; foto kandidat &middot; persentase resmi dipublikasikan setelah pemilihan berakhir &amp; dikonfirmasi panitia.
+                    Menampilkan jumlah suara masuk &amp; foto kandidat &middot; persentase resmi ditampilkan di layar proyektor setelah pemilihan berakhir &amp; dikonfirmasi panitia.
                 @endif
             </p>
             <p>Terakhir diperbarui: <span data-updated class="tabular-nums text-slate-400">{{ \App\Support\DualTime::clock(now()) }}</span></p>
@@ -213,14 +217,28 @@
     @endif
 
     <p class="mt-8 text-center text-xs text-slate-600">
-        <a href="{{ route('home') }}" class="rounded transition hover:text-slate-400">Halaman pemilih</a>
+        <a href="{{ route('admin.dashboard') }}" class="rounded transition hover:text-slate-400">Kembali ke Dasbor Admin</a>
     </p>
 </div>
 
 <p data-live-status class="sr-only" role="status" aria-live="polite"></p>
 
 <script>
-    const statsUrl = @json(route('public.dashboard.stats'));
+    const statsUrl = @json(route('projector.dashboard.stats'));
+    const fsBtn = document.querySelector('[data-fullscreen-toggle]');
+    if (fsBtn) {
+        const syncFsLabel = () => {
+            fsBtn.textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh';
+        };
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+            } else {
+                document.exitFullscreen?.().catch(() => {});
+            }
+        });
+        document.addEventListener('fullscreenchange', syncFsLabel);
+    }
     const initiallyPublished = @json($published);
     const initiallyConfirmed = @json($confirmed);
     const numberFormat = new Intl.NumberFormat('id-ID');
