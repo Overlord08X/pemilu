@@ -93,7 +93,7 @@ class ElectionResult
             'votes_cast' => $summary['votes_cast'],
             'voted_voters' => $summary['voted_voters'],
             'confirmed' => $confirmed,
-            'participation' => $confirmed ? $summary['participation'] : null,
+            'participation' => $summary['participation'],
             'confirmation' => $confirmed ? $summary['confirmation'] : null,
             'candidates' => $summary['candidates']->map(fn (array $candidate) => [
                 'id' => $candidate['id'],
@@ -101,8 +101,10 @@ class ElectionResult
                 'name' => $candidate['name'],
                 'photo_url' => $candidate['photo_url'],
                 'votes' => $candidate['votes'],
-                'percentage' => $confirmed ? ($candidate['official_percentage'] ?? $candidate['percentage']) : null,
-                'system_percentage' => $confirmed ? $candidate['percentage'] : null,
+                'percentage' => $confirmed
+                    ? ($candidate['official_percentage'] ?? $candidate['percentage'])
+                    : $candidate['percentage'],
+                'system_percentage' => $candidate['percentage'],
             ])->values(),
         ];
     }

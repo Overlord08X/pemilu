@@ -75,9 +75,9 @@ PAGES = [
         "subtitle": "Demi keamanan pemilihan, jalur ini dilindungi.",
         "title": "Akses Ditolak",
         "message": "Permintaan ke berkas atau jalur sistem ini diblokir oleh kebijakan keamanan server.",
-        "hint": "Gunakan halaman utama untuk masuk sebagai pemilih.",
+        "hint": "Gunakan halaman utama untuk masuk sebagai pemilih atau melihat dashboard resmi.",
         "seconds": 8,
-        "show_dashboard": False,
+        "show_dashboard": True,
         "show_reload": False,
     },
     {
@@ -91,7 +91,7 @@ PAGES = [
         "message": "Alamat yang Anda tuju tidak ditemukan atau sudah tidak tersedia di server.",
         "hint": "Anda akan diarahkan kembali ke halaman utama untuk melanjutkan.",
         "seconds": 8,
-        "show_dashboard": False,
+        "show_dashboard": True,
         "show_reload": False,
     },
     {
@@ -119,7 +119,7 @@ PAGES = [
         "message": "Terlalu banyak permintaan dikirim dalam waktu singkat dari koneksi Anda.",
         "hint": "Tunggu beberapa detik hingga antrean longgar; Anda akan diarahkan otomatis ke halaman utama.",
         "seconds": 10,
-        "show_dashboard": False,
+        "show_dashboard": True,
         "show_reload": True,
     },
     {

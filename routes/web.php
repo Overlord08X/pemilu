@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\VoterController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\Auth\VoterLoginController;
+use App\Http\Controllers\ResultsController;
 use App\Http\Controllers\PublicResultsController;
 use App\Http\Controllers\Superadmin\AdminController;
 use App\Http\Controllers\Superadmin\AuditLogController;
@@ -26,9 +27,15 @@ Route::get('/', [VoterLoginController::class, 'show'])->name('home');
 
 Route::get('/login', fn () => redirect()->route('home'))->name('login');
 
-Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
-    Route::get('/dashboard', PublicResultsController::class)->name('projector.dashboard');
-    Route::get('/dashboard/statistik', [PublicResultsController::class, 'stats'])->name('projector.dashboard.stats');
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    ValidateCsrfToken::class,
+])->group(function () {
+    Route::get('/dashboard', PublicResultsController::class)->name('public.dashboard');
+    Route::get('/dashboard/statistik', [PublicResultsController::class, 'stats'])->name('public.dashboard.stats');
 });
 
 Route::middleware('guest')->group(function () {
@@ -55,6 +62,8 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::post('/vote', [VoteController::class, 'store'])->name('vote.store');
     Route::get('/vote/selesai', [VoteController::class, 'done'])->name('vote.done');
 });
+
+Route::middleware('auth')->get('/hasil', ResultsController::class)->name('results');
 
 Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

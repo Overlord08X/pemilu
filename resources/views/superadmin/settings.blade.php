@@ -75,6 +75,15 @@
                 </span>
             </label>
 
+            <label class="flex items-start gap-3 text-sm">
+                <input type="checkbox" name="show_live_results" value="1" @checked(old('show_live_results', $settings->show_live_results))
+                       class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>
+                    <span class="font-semibold text-slate-800">Tampilkan hasil &amp; persentase real-time ke pemilih dan publik (/dashboard)</span>
+                    <span class="block text-xs text-slate-500">Pemilih dan publik dapat memantau jumlah suara &amp; persentase langsung.</span>
+                </span>
+            </label>
+
             @if ($settings->ended_early_at !== null)
                 <label class="flex items-start gap-3 text-sm">
                     <input type="checkbox" name="reopen_election" value="1" @checked(old('reopen_election'))

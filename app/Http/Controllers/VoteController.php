@@ -123,6 +123,7 @@ class VoteController extends Controller
         return view('vote.done', [
             'settings' => $settings,
             'votedAt' => $votedAt,
+            'showResults' => $settings->show_live_results,
         ]);
     }
 }

@@ -29,15 +29,19 @@
             </div>
         </dl>
 
-        <div class="mt-6 flex justify-center">
-            <form method="POST" action="{{ route('logout') }}" class="w-full sm:w-auto sm:min-w-[160px]">
+        <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+            @if ($showResults)
+                <a href="{{ route('results') }}" class="btn-primary">Lihat Hasil Sementara</a>
+                <a href="{{ route('public.dashboard') }}" class="btn-secondary">Layar Live</a>
+            @endif
+            <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn-secondary w-full">Keluar</button>
             </form>
         </div>
 
         <p class="mt-5 text-xs text-slate-400">
-            Simpan tangkapan layar halaman ini sebagai bukti partisipasi Anda. Hasil pemilihan hanya ditampilkan oleh panitia.
+            Simpan tangkapan layar halaman ini sebagai bukti partisipasi Anda.
         </p>
     </div>
 @endsection
