@@ -39,7 +39,9 @@ class ElectionSettingController extends Controller
             'start_time' => $data['start_time'],
             'end_time' => $data['end_time'],
             'is_active' => false,
-            'show_live_results' => false,
+            'show_live_results' => $request->has('show_live_results')
+                ? $request->boolean('show_live_results')
+                : true,
         ]);
 
         AuditLog::record('election.create', "Membuat pemilihan baru: {$election->election_title}.");
@@ -93,7 +95,10 @@ class ElectionSettingController extends Controller
 
         DB::transaction(function () use ($election) {
             ElectionSetting::query()->whereKeyNot($election->id)->update(['is_active' => false]);
-            $election->update(['is_active' => true]);
+            $election->update([
+                'is_active' => true,
+                'show_live_results' => true,
+            ]);
         });
 
         ElectionSetting::clearCache($election->id);

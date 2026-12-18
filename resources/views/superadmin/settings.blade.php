@@ -79,8 +79,8 @@
                 <input type="checkbox" name="show_live_results" value="1" @checked(old('show_live_results', $settings->show_live_results))
                        class="mt-0.5 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
                 <span>
-                    <span class="font-semibold text-[#2b1608] dark:text-[#fae2a8]">Tampilkan hasil &amp; persentase real-time ke pemilih dan publik (/dashboard)</span>
-                    <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">Pemilih dan publik dapat memantau jumlah suara &amp; persentase langsung.</span>
+                    <span class="font-semibold text-[#2b1608] dark:text-[#fae2a8]">Izinkan pemilih &amp; publik mengakses layar hasil real-time (/dashboard)</span>
+                    <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">Pemilih dan publik dapat memantau jumlah suara masuk secara langsung. Persentase baru tampil setelah dikonfirmasi panitia di akhir pemilihan.</span>
                 </span>
             </label>
 
@@ -149,6 +149,16 @@
             </div>
             <p class="hint sm:col-span-2 !mt-0" data-tz-preview></p>
         </div>
+
+        <label class="flex items-start gap-3 rounded-xl border border-[#c8964e]/35 bg-[#faf1e1]/75 p-4 text-sm dark:border-[#d7a764]/20 dark:bg-[#29160a]">
+            <input type="hidden" name="show_live_results" value="0">
+            <input type="checkbox" name="show_live_results" value="1" checked
+                   class="mt-0.5 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
+            <span>
+                <span class="font-semibold text-[#2b1608] dark:text-[#fae2a8]">Aktifkan layar publik real-time (/dashboard) untuk pemilih &amp; umum</span>
+                <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">Pemilih langsung melihat jumlah suara masuk real-time; persentase tampil setelah dikonfirmasi panitia di akhir pemilihan.</span>
+            </span>
+        </label>
 
         <div class="border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
             <button type="submit" class="btn-secondary">Buat Pemilihan</button>

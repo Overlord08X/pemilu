@@ -31,8 +31,8 @@
 
         <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             @if ($showResults)
-                <a href="{{ route('results') }}" class="btn-primary">Lihat Hasil Sementara</a>
-                <a href="{{ route('public.dashboard') }}" class="btn-secondary">Layar Live</a>
+                <a href="{{ route('results') }}" class="btn-primary">Lihat Perolehan Suara</a>
+                <a href="{{ route('public.dashboard') }}" class="btn-secondary">Layar Live Real-Time</a>
             @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

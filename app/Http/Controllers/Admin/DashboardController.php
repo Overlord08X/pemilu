@@ -108,7 +108,7 @@ class DashboardController extends Controller
             "Mengonfirmasi & mempublikasikan persentase hasil ({$modeLabel}) untuk {$election->election_title}."
         );
 
-        return back()->with('status', 'Perhitungan persentase resmi berhasil dikonfirmasi dan ditampilkan secara transparan ke publik.');
+        return back()->with('status', 'Persentase hasil resmi berhasil dikonfirmasi dan ditampilkan ke layar publik.');
     }
 
     public function unconfirmResults(): RedirectResponse
@@ -132,7 +132,7 @@ class DashboardController extends Controller
             "Menarik kembali pengesahan persentase resmi untuk {$election->election_title}."
         );
 
-        return back()->with('status', 'Pengesahan persentase resmi ditarik kembali. Halaman publik kembali menampilkan persentase hitungan langsung sistem.');
+        return back()->with('status', 'Pengesahan persentase resmi ditarik kembali. Layar publik kembali hanya menampilkan jumlah suara masuk.');
     }
 
     private function canConfirm(ElectionSetting $election, array $summary): bool

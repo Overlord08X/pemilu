@@ -88,9 +88,9 @@
     <div class="card mt-5 p-5">
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#c8964e]/35 pb-4 dark:border-[#d7a764]/20">
             <div>
-                <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Konfirmasi &amp; Transparansi Persentase Publik</h2>
+                <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Konfirmasi Persentase Hasil Publik</h2>
                 <p class="mt-0.5 text-xs text-[#6e4e35] dark:text-[#c7a87d]">
-                    Layar publik menampilkan jumlah suara dan persentase hitungan sistem secara langsung (real-time). Setelah pemilihan selesai, panitia dapat mengesahkan perhitungan resmi (sistem/manual) beserta rincian transparansinya.
+                    Layar publik (/dashboard) menampilkan jumlah suara masuk secara langsung (real-time). Setelah pemilihan selesai, konfirmasi di sini untuk menampilkan persentase resmi ke publik (cara hitung tetap internal di panel panitia).
                 </p>
             </div>
             @if ($summary['confirmed'])
@@ -112,9 +112,9 @@
             @if ($summary['confirmed'] && $summary['confirmation'])
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 dark:border-emerald-500/30">
                     <div>
-                        <p class="font-bold">Hasil resmi sedang ditampilkan secara transparan ke publik.</p>
+                        <p class="font-bold">Persentase resmi sedang ditampilkan di layar publik.</p>
                         <p class="mt-0.5">
-                            Metode: <span class="font-semibold">{{ $summary['confirmation']['mode_label'] }}</span>
+                            Metode internal: <span class="font-semibold">{{ $summary['confirmation']['mode_label'] }}</span>
                             &middot; Pembagi: {{ number_format($summary['confirmation']['denominator'], 0, ',', '.') }} suara
                             &middot; Oleh {{ $summary['confirmation']['confirmed_by'] }} ({{ $summary['confirmation']['confirmed_at'] }})
                         </p>
@@ -124,7 +124,7 @@
                             Lihat Layar Publik &#8599;
                         </a>
                         <form method="POST" action="{{ route('admin.results.unconfirm') }}"
-                              data-confirm="Tarik kembali pengesahan persentase resmi? Halaman publik akan kembali menampilkan persentase hitungan langsung sistem.">
+                              data-confirm="Tarik kembali pengesahan persentase resmi? Layar publik akan kembali menyembunyikan persentase dan hanya menampilkan jumlah suara masuk.">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-danger btn-sm">Tarik Pengesahan</button>
@@ -134,7 +134,7 @@
             @endif
 
             <form method="POST" action="{{ route('admin.results.confirm') }}" class="mt-4 space-y-4"
-                  data-confirm="Konfirmasi perhitungan persentase dan tampilkan rincian resminya secara transparan ke halaman publik?">
+                  data-confirm="Konfirmasi persentase resmi dan tampilkan pada layar publik (/dashboard)?">
                 @csrf
 
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -163,7 +163,7 @@
                         <input id="denominator" type="number" name="denominator" min="1" max="10000000"
                                value="{{ $defaultDenominator > 0 ? $defaultDenominator : '' }}"
                                placeholder="{{ $summary['votes_cast'] }}" class="input" data-calc-denominator>
-                        <p class="hint">Bawaan: {{ number_format($summary['votes_cast'], 0, ',', '.') }} total suara masuk. Ditampilkan transparan di layar publik.</p>
+                        <p class="hint">Bawaan: {{ number_format($summary['votes_cast'], 0, ',', '.') }} total suara masuk sebagai dasar hitung internal.</p>
                     </div>
                     <div class="flex flex-col justify-end">
                         <div class="flex items-center justify-between rounded-xl border border-[#c8964e]/35 bg-[#faf1e1]/75 px-4 py-3 text-sm dark:border-[#d7a764]/20 dark:bg-[#29160a]">
@@ -227,9 +227,9 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
                     <button type="submit" class="btn-primary">
-                        {{ $summary['confirmed'] ? 'Perbarui & Publikasikan Hasil' : 'Konfirmasi & Tampilkan Rincian Resmi' }}
+                        {{ $summary['confirmed'] ? 'Perbarui & Tampilkan Persentase' : 'Konfirmasi & Tampilkan Persentase' }}
                     </button>
-                    <span class="text-xs text-[#6e4e35] dark:text-[#bfa177]">Semua angka suara, pembagi, dan catatan dapat dilihat publik.</span>
+                    <span class="text-xs text-[#6e4e35] dark:text-[#bfa177]">Layar publik (/dashboard) hanya menampilkan suara masuk dan persentase resmi, tanpa cara hitung.</span>
                 </div>
             </form>
         @endif

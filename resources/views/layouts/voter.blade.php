@@ -32,6 +32,12 @@
                 </div>
                 @auth
                     <div class="flex shrink-0 items-center gap-2">
+                        @if ($settings?->show_live_results ?? false)
+                            <a href="{{ route('public.dashboard') }}" target="_blank" rel="noopener"
+                               class="btn-secondary btn-sm min-h-[40px] px-3">
+                                Layar Live
+                            </a>
+                        @endif
                         @include('partials.theme-toggle')
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

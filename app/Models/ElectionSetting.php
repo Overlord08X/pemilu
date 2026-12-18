@@ -18,6 +18,10 @@ class ElectionSetting extends Model
 {
     use HasFactory;
 
+    protected $attributes = [
+        'show_live_results' => true,
+    ];
+
     protected $fillable = [
         'election_title',
         'description',
@@ -83,7 +87,7 @@ class ElectionSetting extends Model
                 'start_time' => now()->subHour(),
                 'end_time' => now()->addDay(),
                 'is_active' => false,
-                'show_live_results' => false,
+                'show_live_results' => true,
             ]);
     }
 

@@ -6,7 +6,6 @@
     @php
         $topVotes = (int) $summary['candidates']->max('votes');
         $confirmed = (bool) ($summary['confirmed'] ?? false);
-        $confirmation = $summary['confirmation'] ?? null;
     @endphp
 
     <div class="card p-5 sm:p-6">
@@ -17,13 +16,13 @@
                 </h2>
                 <p class="text-xs text-[#6e4e35] dark:text-[#c7a87d]">{{ $settings->election_title }}</p>
             </div>
-            <span class="badge bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8]">{{ $summary['votes_cast'] }} suara</span>
+            <span class="badge bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8]">{{ number_format($summary['votes_cast'], 0, ',', '.') }} suara</span>
         </div>
 
         <div class="mt-4 space-y-3">
             @foreach ($summary['candidates'] as $candidate)
-                <div class="rounded-xl p-3 transition {{ $topVotes > 0 && $candidate['votes'] === $topVotes ? 'border border-[#b67926]/65 bg-gradient-to-r from-[#fffdf7] to-[#faebd0] dark:border-[#d7a764]/45 dark:from-[#29160a] dark:to-[#381d0a]' : 'border border-[#c8964e]/25 bg-[#fffdf9]/70 dark:border-[#d7a764]/15 dark:bg-[#221107]' }}">
-                    <div class="mb-1.5 flex items-center justify-between gap-3 text-sm">
+                <div class="rounded-xl p-3 transition {{ $confirmed && $topVotes > 0 && $candidate['votes'] === $topVotes ? 'border border-[#b67926]/65 bg-gradient-to-r from-[#fffdf7] to-[#faebd0] dark:border-[#d7a764]/45 dark:from-[#29160a] dark:to-[#381d0a]' : 'border border-[#c8964e]/25 bg-[#fffdf9]/70 dark:border-[#d7a764]/15 dark:bg-[#221107]' }}">
+                    <div class="flex items-center justify-between gap-3 text-sm {{ $confirmed ? 'mb-1.5' : '' }}">
                         <div class="flex min-w-0 items-center gap-3">
                             @if ($candidate['photo_url'])
                                 <img src="{{ $candidate['photo_url'] }}" alt="{{ $candidate['name'] }}"
@@ -39,24 +38,27 @@
                         </div>
                         <p class="whitespace-nowrap font-bold tabular-nums text-[#2b1608] dark:text-[#faeed7]">
                             {{ number_format($candidate['votes'], 0, ',', '.') }} suara
-                            <span class="text-xs font-bold text-[#9a5b13] dark:text-[#f4c586]">({{ $candidate['percentage'] }}%)</span>
+                            @if ($confirmed && $candidate['percentage'] !== null)
+                                <span class="text-xs font-bold text-[#9a5b13] dark:text-[#f4c586]">({{ $candidate['percentage'] }}%)</span>
+                            @endif
                         </p>
                     </div>
-                    <div class="bar">
-                        <div class="bar-fill"
-                             style="width: {{ min(max((float) $candidate['percentage'], 0), 100) }}%"></div>
-                    </div>
+                    @if ($confirmed && $candidate['percentage'] !== null)
+                        <div class="bar">
+                            <div class="bar-fill"
+                                 style="width: {{ min(max((float) $candidate['percentage'], 0), 100) }}%"></div>
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>
 
         <p class="mt-4 border-t border-[#c8964e]/35 pt-4 text-xs leading-relaxed text-[#6e4e35] dark:border-[#d7a764]/20 dark:text-[#c7a87d]">
-            Suara masuk: {{ number_format($summary['voted_voters'], 0, ',', '.') }} dari {{ number_format($summary['total_voters'], 0, ',', '.') }} pemilih
-            ({{ $summary['participation'] }}%).
-            @if ($confirmed && $confirmation)
-                Disahkan oleh {{ $confirmation['confirmed_by'] }} ({{ $confirmation['mode_label'] }}).
+            Suara masuk: {{ number_format($summary['voted_voters'], 0, ',', '.') }} dari {{ number_format($summary['total_voters'], 0, ',', '.') }} pemilih@if ($confirmed && $summary['participation'] !== null) ({{ $summary['participation'] }}%)@endif.
+            @if ($confirmed)
+                Persentase resmi telah dikonfirmasi panitia.
             @else
-                Persentase ditampilkan langsung secara real-time.
+                Persentase ditampilkan setelah pemilihan berakhir dan dikonfirmasi panitia.
             @endif
         </p>
     </div>

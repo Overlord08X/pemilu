@@ -23,7 +23,6 @@
     $stateLabel = $stateLabels[$state] ?? 'Ditutup';
     $topVotes = $published ? (int) $summary['candidates']->max('votes') : 0;
     $confirmed = $published && (bool) ($summary['confirmed'] ?? false);
-    $confirmation = $summary['confirmation'] ?? null;
     $candidateCount = $published ? $summary['candidates']->count() : 0;
 @endphp
 
@@ -74,7 +73,7 @@
                 </p>
             </div>
         @else
-            <section class="grid gap-3 sm:grid-cols-3 sm:gap-4" aria-label="Ringkasan pemilihan">
+            <section class="grid gap-3 {{ $confirmed ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }} sm:gap-4" aria-label="Ringkasan pemilihan">
                 <div class="batik-kpi-card rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-3.5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] sm:p-4 lg:px-5 lg:py-4">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">Suara Masuk</p>
                     <p data-total-votes class="batik-kpi-value mt-1 text-3xl font-extrabold tabular-nums tracking-tight text-[#2b1608] sm:text-4xl">
@@ -83,17 +82,19 @@
                     <p class="mt-1 text-xs font-medium text-[#6e4e35] sm:text-sm">dari {{ number_format($summary['total_voters'], 0, ',', '.') }} pemilih</p>
                 </div>
 
-                <div class="batik-kpi-card rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-3.5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] sm:p-4 lg:px-5 lg:py-4">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">Partisipasi</p>
-                    <p data-participation class="batik-kpi-value mt-1 text-3xl font-extrabold tabular-nums tracking-tight text-[#9a5b13] sm:text-4xl">
-                        {{ $summary['participation'] }}%
-                    </p>
-                    <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#eadbc3]">
-                        <div data-participation-bar
-                             class="h-full rounded-full bg-gradient-to-r from-[#8a5118] via-[#c78d42] to-[#e9be78] transition-[width] duration-700 ease-out"
-                             style="width: {{ min(max((float) $summary['participation'], 0), 100) }}%"></div>
+                @if ($confirmed)
+                    <div class="batik-kpi-card rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-3.5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] sm:p-4 lg:px-5 lg:py-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">Partisipasi</p>
+                        <p data-participation class="batik-kpi-value mt-1 text-3xl font-extrabold tabular-nums tracking-tight text-[#9a5b13] sm:text-4xl">
+                            {{ $summary['participation'] }}%
+                        </p>
+                        <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#eadbc3]">
+                            <div data-participation-bar
+                                 class="h-full rounded-full bg-gradient-to-r from-[#8a5118] via-[#c78d42] to-[#e9be78] transition-[width] duration-700 ease-out"
+                                 style="width: {{ min(max((float) $summary['participation'], 0), 100) }}%"></div>
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 <div class="batik-kpi-card rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-3.5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] sm:p-4 lg:px-5 lg:py-4">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">Total Pemilih</p>
@@ -107,7 +108,7 @@
             <section class="my-auto grid items-stretch gap-3.5 {{ $candidateCount >= 2 ? 'lg:grid-cols-2' : 'mx-auto w-full max-w-3xl grid-cols-1' }} sm:gap-4 xl:gap-6" aria-label="Perolehan suara per kandidat">
                 @foreach ($summary['candidates'] as $candidate)
                     <article data-candidate="{{ $candidate['id'] }}"
-                             data-leading="{{ $topVotes > 0 && $candidate['votes'] === $topVotes ? 'true' : 'false' }}"
+                             data-leading="{{ $confirmed && $topVotes > 0 && $candidate['votes'] === $topVotes ? 'true' : 'false' }}"
                              class="result-row">
                         <div class="flex items-center gap-4 sm:gap-5">
                             @if ($candidate['photo_url'])
@@ -134,75 +135,24 @@
                                 <span data-votes>{{ number_format($candidate['votes'], 0, ',', '.') }}</span>
                                 <span class="ml-1 text-sm font-semibold text-[#6e4e35] sm:text-base">suara</span>
                             </p>
-                            <p class="batik-pct-value text-2xl font-extrabold tabular-nums text-[#9a5b13] sm:text-3xl">
-                                <span data-percentage>{{ $candidate['percentage'] }}</span>%
-                            </p>
+                            @if ($confirmed)
+                                <p class="batik-pct-value text-2xl font-extrabold tabular-nums text-[#9a5b13] sm:text-3xl">
+                                    <span data-percentage>{{ $candidate['percentage'] }}</span>%
+                                </p>
+                            @else
+                                <span class="rounded-full bg-[#faf1e1] px-3 py-1 text-xs font-semibold text-[#8c5a26] ring-1 ring-[#c8964e]/40">
+                                    Persentase usai konfirmasi
+                                </span>
+                            @endif
                         </div>
 
-                        <div class="result-bar">
-                            <span data-bar style="width: {{ min(max((float) $candidate['percentage'], 0), 100) }}%"></span>
-                        </div>
+                        @if ($confirmed)
+                            <div class="result-bar">
+                                <span data-bar style="width: {{ min(max((float) $candidate['percentage'], 0), 100) }}%"></span>
+                            </div>
+                        @endif
                     </article>
                 @endforeach
-            </section>
-        @endif
-
-        @if ($published && $confirmed && $confirmation)
-            <section class="rounded-2xl border border-[#c8964e]/55 bg-[#fffdf9]/95 p-4 shadow-[0_8px_28px_rgba(53,28,10,0.08)] sm:p-6"
-                     aria-label="Transparansi perhitungan persentase">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d7a764]/40 pb-3">
-                    <div>
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-[#8c5a26]">Transparansi Perhitungan Hasil</h2>
-                        <p class="mt-0.5 text-xs text-[#6e4e35] sm:text-sm">
-                            Disahkan oleh <span class="font-semibold text-[#2b1608]">{{ $confirmation['confirmed_by'] }}</span>
-                            pada {{ $confirmation['confirmed_at'] }}.
-                        </p>
-                    </div>
-                    <span class="badge bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45">
-                        {{ $confirmation['mode_label'] }}
-                    </span>
-                </div>
-
-                <div class="mt-3 overflow-x-auto">
-                    <table class="min-w-full divide-y divide-[#d7a764]/30 text-left text-xs sm:text-sm">
-                        <thead>
-                            <tr class="text-xs uppercase tracking-wider text-[#8c5a26]">
-                                <th scope="col" class="py-2 pr-3 font-semibold">No.</th>
-                                <th scope="col" class="py-2 pr-3 font-semibold">Calon Ketua</th>
-                                <th scope="col" class="py-2 pr-3 text-right font-semibold">Suara</th>
-                                <th scope="col" class="py-2 pr-3 font-semibold">Rincian Perhitungan</th>
-                                <th scope="col" class="py-2 text-right font-semibold">Persentase Resmi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#d7a764]/25">
-                            @foreach ($summary['candidates'] as $candidate)
-                                <tr>
-                                    <td class="py-2.5 pr-3 tabular-nums text-[#6e4e35]">{{ $candidate['number'] }}</td>
-                                    <td class="py-2.5 pr-3 font-semibold text-[#2b1608]">{{ $candidate['name'] }}</td>
-                                    <td class="py-2.5 pr-3 text-right tabular-nums text-[#4a2810]">
-                                        {{ number_format($candidate['votes'], 0, ',', '.') }}
-                                    </td>
-                                    <td class="py-2.5 pr-3 text-[#6e4e35]">
-                                        @if ($confirmation['mode'] === 'manual')
-                                            Input manual panitia (hitungan sistem: {{ $candidate['system_percentage'] }}% dari {{ number_format($confirmation['denominator'], 0, ',', '.') }} suara)
-                                        @else
-                                            {{ number_format($candidate['votes'], 0, ',', '.') }} &divide; {{ number_format($confirmation['denominator'], 0, ',', '.') }} &times; 100%
-                                        @endif
-                                    </td>
-                                    <td class="py-2.5 text-right font-bold tabular-nums text-[#9a5b13]">
-                                        {{ $candidate['percentage'] }}%
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                @if ($confirmation['note'])
-                    <p class="mt-3 rounded-xl border border-[#d7a764]/45 bg-[#faf4e8] px-3.5 py-2.5 text-xs leading-relaxed text-[#4a2810] sm:text-sm">
-                        <span class="font-semibold text-[#2b1608]">Catatan Panitia:</span> {{ $confirmation['note'] }}
-                    </p>
-                @endif
             </section>
         @endif
 
@@ -211,7 +161,7 @@
                 @if ($confirmed)
                     Hasil resmi dikonfirmasi panitia &middot; diperbarui otomatis setiap 10 detik.
                 @else
-                    Hasil &amp; persentase real-time &middot; diperbarui otomatis setiap 10 detik.
+                    Suara masuk real-time setiap 10 detik &middot; persentase tampil setelah dikonfirmasi panitia.
                 @endif
             </p>
             <div class="flex flex-wrap items-center gap-4">
@@ -255,11 +205,13 @@
         const totalVotersEl = document.querySelector('[data-total-voters]');
         if (totalVotersEl) totalVotersEl.textContent = numberFormat.format(summary.total_voters);
 
-        const partEl = document.querySelector('[data-participation]');
-        if (partEl) partEl.textContent = `${summary.participation}%`;
+        if (summary.confirmed) {
+            const partEl = document.querySelector('[data-participation]');
+            if (partEl) partEl.textContent = `${summary.participation}%`;
 
-        const partBar = document.querySelector('[data-participation-bar]');
-        if (partBar) partBar.style.width = `${Math.min(Math.max(summary.participation, 0), 100)}%`;
+            const partBar = document.querySelector('[data-participation-bar]');
+            if (partBar) partBar.style.width = `${Math.min(Math.max(summary.participation, 0), 100)}%`;
+        }
 
         const topVotes = Math.max(0, ...summary.candidates.map((candidate) => candidate.votes));
 
@@ -270,13 +222,15 @@
             const votesEl = row.querySelector('[data-votes]');
             if (votesEl) votesEl.textContent = numberFormat.format(candidate.votes);
 
-            const pctEl = row.querySelector('[data-percentage]');
-            if (pctEl) pctEl.textContent = candidate.percentage;
+            if (summary.confirmed && candidate.percentage !== null) {
+                const pctEl = row.querySelector('[data-percentage]');
+                if (pctEl) pctEl.textContent = candidate.percentage;
 
-            const barEl = row.querySelector('[data-bar]');
-            if (barEl) barEl.style.width = `${Math.min(Math.max(candidate.percentage, 0), 100)}%`;
+                const barEl = row.querySelector('[data-bar]');
+                if (barEl) barEl.style.width = `${Math.min(Math.max(candidate.percentage, 0), 100)}%`;
+            }
 
-            row.dataset.leading = String(topVotes > 0 && candidate.votes === topVotes);
+            row.dataset.leading = String(Boolean(summary.confirmed) && topVotes > 0 && candidate.votes === topVotes);
         });
     }
 

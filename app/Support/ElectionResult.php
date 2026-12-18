@@ -80,8 +80,9 @@ class ElectionResult
     }
 
     /**
-     * Payload khusus halaman publik: sebelum panitia mengonfirmasi perhitungan resmi,
-     * persentase & partisipasi tidak diekspos agar sesuai kebijakan pemilihan.
+     * Payload khusus halaman publik & pemilih: suara masuk tampil real-time,
+     * sedangkan persentase & partisipasi hanya dibuka setelah dikonfirmasi panitia
+     * (tanpa mengekspos cara/rumus perhitungan).
      */
     public static function publicSummary(ElectionSetting $election, int $ttlSeconds = 3): array
     {
@@ -93,8 +94,7 @@ class ElectionResult
             'votes_cast' => $summary['votes_cast'],
             'voted_voters' => $summary['voted_voters'],
             'confirmed' => $confirmed,
-            'participation' => $summary['participation'],
-            'confirmation' => $confirmed ? $summary['confirmation'] : null,
+            'participation' => $confirmed ? $summary['participation'] : null,
             'candidates' => $summary['candidates']->map(fn (array $candidate) => [
                 'id' => $candidate['id'],
                 'number' => $candidate['number'],
@@ -103,8 +103,7 @@ class ElectionResult
                 'votes' => $candidate['votes'],
                 'percentage' => $confirmed
                     ? ($candidate['official_percentage'] ?? $candidate['percentage'])
-                    : $candidate['percentage'],
-                'system_percentage' => $candidate['percentage'],
+                    : null,
             ])->values(),
         ];
     }

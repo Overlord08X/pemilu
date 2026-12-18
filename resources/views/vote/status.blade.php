@@ -39,6 +39,11 @@
             </div>
         </dl>
 
-        <a href="{{ route('vote.index') }}" class="btn-secondary mt-6">Muat Ulang Halaman</a>
+        <div class="mt-6 flex flex-wrap justify-center gap-2">
+            @if ($settings->show_live_results)
+                <a href="{{ route('public.dashboard') }}" class="btn-primary">Lihat Layar Live (/dashboard)</a>
+            @endif
+            <a href="{{ route('vote.index') }}" class="btn-secondary">Muat Ulang Halaman</a>
+        </div>
     </div>
 @endsection
