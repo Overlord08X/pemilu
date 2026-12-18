@@ -7,13 +7,16 @@ use App\Jobs\SendVoterTokenJob;
 use App\Models\AuditLog;
 use App\Models\ElectionSetting;
 use App\Models\User;
+use App\Models\Vote;
 use App\Support\DualTime;
 use App\Support\ElectionResult;
 use App\Support\VoterXlsxExporter;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -502,17 +505,75 @@ class VoterController extends Controller
         abort_unless($request->user()?->isSuperadmin(), 403, 'Hanya Superadmin yang dapat mengatur ulang status pemilih.');
         abort_unless($voter->role === User::ROLE_USER, 404);
 
-        $election = ElectionSetting::current();
-        $voter->elections()->detach($election->id);
+        $election = ElectionSetting::currentFresh();
+        $voteRemoved = false;
 
-        if ($election->ended_early_at !== null) {
-            $election->forceFill(['ended_early_at' => null])->save();
-        }
+        DB::transaction(function () use ($voter, &$election, &$voteRemoved) {
+            $election = ElectionSetting::currentFresh();
+
+            $pivot = DB::table('election_user')
+                ->where('election_id', $election->id)
+                ->where('user_id', $voter->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($pivot !== null && filled($pivot->vote_receipt ?? null)) {
+                try {
+                    $voteId = (int) Crypt::decryptString((string) $pivot->vote_receipt);
+                    if ($voteId > 0) {
+                        $deleted = Vote::query()
+                            ->whereKey($voteId)
+                            ->where('election_id', $election->id)
+                            ->delete();
+                        $voteRemoved = $deleted > 0;
+                    }
+                } catch (DecryptException $e) {
+                    Log::warning('Gagal mendekripsi referensi suara saat reset pemilih.', [
+                        'voter_id' => $voter->id,
+                        'election_id' => $election->id,
+                    ]);
+                }
+            }
+
+            DB::table('election_user')
+                ->where('election_id', $election->id)
+                ->where('user_id', $voter->id)
+                ->delete();
+
+            $updates = [];
+            if ($election->ended_early_at !== null) {
+                $updates['ended_early_at'] = null;
+            }
+            if ($voteRemoved && $election->results_confirmed_at !== null) {
+                $updates += [
+                    'results_confirmed_at' => null,
+                    'results_confirmed_by' => null,
+                    'results_calculation_mode' => null,
+                    'results_denominator' => null,
+                    'results_note' => null,
+                    'official_percentages' => null,
+                ];
+            }
+
+            if ($updates !== []) {
+                $election->forceFill($updates)->save();
+            }
+        });
 
         $this->clearElectionCaches($election->id);
-        AuditLog::record('voter.reset', "Mereset status pemilih {$this->auditLabel($voter)}.");
+        AuditLog::record(
+            'voter.reset',
+            $voteRemoved
+                ? "Mereset status token pemilih {$this->auditLabel($voter)} dan menghapus 1 suara sebelumnya secara anonim pada pemilihan {$election->election_title}."
+                : "Mereset status pemilih {$this->auditLabel($voter)}."
+        );
 
-        return back()->with('status', "Status pemilih {$voter->name} berhasil direset.");
+        return back()->with(
+            'status',
+            $voteRemoved
+                ? "Status & token pemilih {$voter->name} berhasil direset dan suara sebelumnya pada pemilihan ini ikut dihapus."
+                : "Status pemilih {$voter->name} berhasil direset."
+        );
     }
 
     /**

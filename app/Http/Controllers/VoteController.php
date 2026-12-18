@@ -10,6 +10,7 @@ use App\Models\Vote;
 use App\Support\ElectionResult;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -75,13 +76,17 @@ class VoteController extends Controller
                 return 'closed';
             }
 
-            Vote::create([
+            $vote = Vote::create([
                 'election_id' => $election->id,
                 'candidate_id' => $candidate->id,
             ]);
 
             // Kunci unik (election_id, user_id) mencegah suara ganda meski permintaan berulang.
-            $voter->elections()->attach($election->id, ['voted_at' => now()]);
+            // Referensi suara dienkripsi agar suara bisa dibatalkan saat reset pemilih tanpa mengekspos pilihan di DB/UI.
+            $voter->elections()->attach($election->id, [
+                'voted_at' => now(),
+                'vote_receipt' => Crypt::encryptString((string) $vote->id),
+            ]);
 
             $totalVoters = User::query()->where('role', User::ROLE_USER)->count();
             $votedVoters = DB::table('election_user')->where('election_id', $election->id)->count();

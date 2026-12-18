@@ -187,7 +187,7 @@
                                     <a href="{{ route('admin.voters.edit', $voter) }}" class="btn-secondary btn-sm">Ubah</a>
                                     @if (auth()->user()->isSuperadmin())
                                         <form method="POST" action="{{ route('admin.voters.reset', $voter) }}"
-                                              data-confirm="Atur ulang status pemilih {{ $voter->name }}? Pemilih akan dapat memilih kembali. Catatan: suara sebelumnya tidak dapat dihapus karena bersifat anonim — gunakan fitur 'Atur Ulang Data Pemilihan' di Pengaturan jika ingin menghapus seluruh suara.">
+                                              data-confirm="Atur ulang status &amp; token pemilih {{ $voter->name }}? Pemilih dapat menggunakan tokennya kembali dan suara sebelumnya pada pemilihan ini otomatis dihapus secara anonim.">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="btn-secondary btn-sm" @disabled(! $hasVoted)>
