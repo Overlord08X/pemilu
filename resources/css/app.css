@@ -119,25 +119,68 @@
         @apply bg-emerald-50/70 dark:bg-emerald-500/10;
     }
 
-    /* Layar hasil publik (latar gelap permanen) */
+    /* Layar hasil publik: tema batik coklat-emas mengikuti bingkai resmi */
+    .batik-canvas {
+        background:
+            radial-gradient(ellipse at top center, rgba(244, 197, 134, 0.22), transparent 55%),
+            linear-gradient(160deg, #fdfaf4 0%, #f8efe0 58%, #f1e1c8 100%);
+    }
+
+    .batik-frame-overlay {
+        display: none;
+    }
+
+    .batik-mobile-banner {
+        display: block;
+    }
+
+    .batik-stage-inner {
+        padding: 1.25rem;
+    }
+
+    @media (min-width: 1024px) and (min-height: 580px) {
+        .batik-stage {
+            width: min(100%, calc((100dvh - 2.5rem) * 1.75), 1260px);
+            aspect-ratio: 7 / 4;
+        }
+
+        .batik-frame-overlay {
+            display: block;
+        }
+
+        .batik-mobile-banner {
+            display: none;
+        }
+
+        .batik-stage-inner {
+            height: 100%;
+            padding: 11.4% 8.8% 11.2% 8.8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+    }
+
     .result-row {
-        @apply rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition-colors duration-500 sm:p-5;
+        @apply rounded-2xl border border-[#d7a764]/45 bg-[#fffdf8]/95 p-3.5 shadow-[0_6px_22px_rgba(53,28,10,0.06)] transition-all duration-500 sm:p-4 lg:px-4 lg:py-3;
     }
 
     .result-row[data-leading="true"] {
-        @apply border-emerald-400/40 bg-emerald-400/[0.07];
+        @apply border-[#b67926] bg-gradient-to-r from-[#fffcf4] to-[#fbeed3] ring-1 ring-[#d7a764]/55 shadow-[0_10px_28px_rgba(140,90,38,0.12)];
     }
 
     .result-bar {
-        @apply h-2.5 w-full overflow-hidden rounded-full bg-white/10;
+        @apply h-2.5 w-full overflow-hidden rounded-full bg-[#eadbc3];
     }
 
     .result-bar > span {
-        @apply block h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-400 transition-[width] duration-700 ease-out;
+        background: linear-gradient(90deg, #6e3d16 0%, #ad7228 60%, #dfb065 100%);
+        @apply block h-full rounded-full transition-[width] duration-700 ease-out;
     }
 
     .result-row[data-leading="true"] .result-bar > span {
-        @apply from-emerald-500 to-emerald-400;
+        background: linear-gradient(90deg, #915315 0%, #cf8f2e 55%, #f4c578 100%);
     }
 }
 
