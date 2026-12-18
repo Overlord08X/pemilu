@@ -9,12 +9,12 @@
     }
 
     body {
-        @apply bg-slate-100 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-300;
+        @apply bg-[#f8efe0] text-[#2b1608] antialiased dark:bg-[#140903] dark:text-[#f4e4c7];
     }
 
-    /* Satu indikator fokus untuk seluruh kontrol; jangan pernah dimatikan tanpa pengganti. */
+    /* Satu indikator fokus warna emas hangat untuk seluruh kontrol. */
     :focus-visible {
-        outline: 2px solid theme('colors.indigo.500');
+        outline: 2px solid #b87b29;
         outline-offset: 2px;
     }
 
@@ -39,15 +39,16 @@
 
 @layer components {
     .btn-primary {
-        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-950;
+        background: linear-gradient(135deg, #6e3d16 0%, #9a5b13 55%, #b97a26 100%);
+        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#7d4713]/60 px-4 py-2.5 text-sm font-semibold text-[#fffdf8] shadow-[0_6px_18px_rgba(110,61,22,0.26)] transition hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8964e] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#d7a764]/45 dark:focus-visible:ring-offset-[#140903];
     }
 
     .btn-secondary {
-        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 dark:focus-visible:ring-offset-slate-950;
+        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#c8964e]/60 bg-[#faf1e1] px-4 py-2.5 text-sm font-semibold text-[#4a2810] shadow-sm transition hover:border-[#b67926] hover:bg-[#f2e2c4] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8964e] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#d7a764]/35 dark:bg-[#2a1508] dark:text-[#eed09d] dark:hover:border-[#d7a764]/60 dark:hover:bg-[#381c0a] dark:focus-visible:ring-offset-[#140903];
     }
 
     .btn-danger {
-        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950;
+        @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-800 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#140903];
     }
 
     .btn-sm {
@@ -55,7 +56,7 @@
     }
 
     .input {
-        @apply block min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 shadow-sm transition placeholder:text-slate-400 hover:border-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600;
+        @apply block min-h-[48px] w-full rounded-xl border border-[#c8964e]/55 bg-[#fffdf9] px-3.5 py-2.5 text-base text-[#2b1608] shadow-sm transition placeholder:text-[#9c7b5c] hover:border-[#b67926] focus:border-[#9a5b13] focus:outline-none focus:ring-4 focus:ring-[#d7a764]/20 dark:border-[#d7a764]/30 dark:bg-[#221107] dark:text-[#f6e8cf] dark:placeholder:text-[#9e7c58] dark:hover:border-[#d7a764]/50 dark:focus:border-[#d7a764];
     }
 
     /* Tandai galat hanya setelah pengguna selesai mengisi (bukan saat halaman dibuka). */
@@ -64,62 +65,77 @@
     }
 
     .label {
-        @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+        @apply mb-1.5 block text-sm font-medium text-[#4a2810] dark:text-[#eed09d];
     }
 
     .hint {
-        @apply mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400;
+        @apply mt-1.5 text-xs leading-relaxed text-[#6e4e35] dark:text-[#c7a87d];
     }
 
     .card {
-        @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+        @apply rounded-2xl border border-[#c8964e]/45 bg-[#fffdf9]/95 shadow-[0_8px_24px_rgba(53,28,10,0.06)] dark:border-[#d7a764]/25 dark:bg-[#1f1007]/95 dark:shadow-black/40;
     }
 
     .badge {
         @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
     }
 
+    /* Sidebar admin bertema Batik Espresso gelap & aksen emas */
     .nav-link {
-        @apply flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100;
+        @apply flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#ebd5b3]/85 transition hover:bg-[#d7a764]/15 hover:text-[#fff6e5];
     }
 
     .nav-link-active {
-        @apply bg-indigo-50 font-semibold text-indigo-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/15 dark:hover:text-indigo-300;
+        @apply bg-[#d7a764]/20 font-semibold text-[#fae2a8] ring-1 ring-[#d7a764]/45 hover:bg-[#d7a764]/25 hover:text-[#fae2a8];
     }
 
     .table-th {
-        @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400;
+        @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[#8c5a26] dark:text-[#d7a764];
     }
 
     .table-td {
-        @apply px-4 py-3 text-sm text-slate-700 dark:text-slate-300;
+        @apply px-4 py-3 text-sm text-[#4a2810] dark:text-[#f0dfc4];
     }
 
     .stat-card {
-        @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900;
+        @apply rounded-2xl border border-[#c8964e]/45 bg-[#fffdf9]/95 p-5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] dark:border-[#d7a764]/25 dark:bg-[#1f1007]/95;
     }
 
     .stat-label {
-        @apply text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400;
+        @apply text-xs font-bold uppercase tracking-wider text-[#8c5a26] dark:text-[#d7a764];
     }
 
     .stat-value {
-        @apply mt-2 text-3xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl;
+        @apply mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-[#2b1608] dark:text-[#fae2a8] sm:text-4xl;
     }
 
     .bar {
-        @apply h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800;
+        @apply h-2.5 w-full overflow-hidden rounded-full bg-[#eadbc3] dark:bg-[#3a1f0d];
     }
 
     .bar-fill {
-        @apply h-full rounded-full bg-indigo-600 transition-[width] duration-700 ease-out;
+        background: linear-gradient(90deg, #6e3d16 0%, #ad7228 60%, #dfb065 100%);
+        @apply h-full rounded-full transition-[width] duration-700 ease-out;
     }
 
     .lead-row[data-leading="true"] {
-        @apply bg-emerald-50/70 dark:bg-emerald-500/10;
+        @apply border border-[#d7a764]/50 bg-[#faebd0]/70 dark:border-[#d7a764]/35 dark:bg-[#d7a764]/10;
     }
 
-    /* Layar hasil publik: bingkai penuh layar tema batik coklat-emas resolusi tinggi */
+    /* Kanvas & bingkai penuh layar tema batik coklat-emas konsisten di seluruh situs */
+    .batik-canvas {
+        background:
+            radial-gradient(ellipse at top center, rgba(244, 197, 134, 0.24), transparent 58%),
+            radial-gradient(ellipse at bottom center, rgba(215, 167, 100, 0.16), transparent 60%),
+            linear-gradient(160deg, #fdfaf4 0%, #f8efe0 55%, #f0dfc4 100%);
+    }
+
+    .dark .batik-canvas {
+        background:
+            radial-gradient(ellipse at top center, rgba(215, 167, 100, 0.10), transparent 58%),
+            linear-gradient(160deg, #1b0d05 0%, #140903 60%, #0e0602 100%);
+    }
+
     .batik-shell {
         --frame-side: 10px;
         --frame-top: 56px;
@@ -128,6 +144,12 @@
             radial-gradient(ellipse at top center, rgba(244, 197, 134, 0.24), transparent 58%),
             radial-gradient(ellipse at bottom center, rgba(215, 167, 100, 0.16), transparent 60%),
             linear-gradient(160deg, #fdfaf4 0%, #f8efe0 55%, #f0dfc4 100%);
+    }
+
+    .dark .batik-shell {
+        background:
+            radial-gradient(ellipse at top center, rgba(215, 167, 100, 0.10), transparent 58%),
+            linear-gradient(160deg, #1b0d05 0%, #140903 60%, #0e0602 100%);
     }
 
     @media (min-width: 640px) {
@@ -240,93 +262,94 @@
     .result-row[data-leading="true"] .result-bar > span {
         background: linear-gradient(90deg, #915315 0%, #cf8f2e 55%, #f4c578 100%);
     }
-
 }
 
 /*
- * Pemetaan palet netral untuk mode gelap.
- * ponytail: hanya kelas netral/tint yang dipakai di view. Jika menambah warna baru,
- * tambahkan pemetaannya di sini atau pakai varian `dark:` eksplisit.
+ * Pemetaan palet gelap ke nuansa Espresso Batik & Emas (bukan abu-abu biru dingin).
  */
 @layer utilities {
     .dark .bg-white {
-        background-color: theme('colors.slate.900');
+        background-color: #1f1007;
     }
 
     .dark .bg-slate-50 {
-        background-color: theme('colors.slate.800');
+        background-color: #29160a;
     }
 
     .dark .bg-slate-100 {
-        background-color: theme('colors.slate.950');
+        background-color: #140903;
     }
 
     .dark .bg-slate-200 {
-        background-color: theme('colors.slate.800');
+        background-color: #361c0c;
     }
 
     .dark .text-slate-900 {
-        color: theme('colors.slate.100');
+        color: #faeed7;
     }
 
     .dark .text-slate-800 {
-        color: theme('colors.slate.200');
+        color: #eedbc0;
     }
 
     .dark .text-slate-700 {
-        color: theme('colors.slate.300');
+        color: #dfcaa6;
     }
 
     .dark .text-slate-600,
-    .dark .text-slate-500 {
-        color: theme('colors.slate.400');
+    .dark .text-slate-500,
+    .dark .text-slate-400 {
+        color: #bfa177;
     }
 
     .dark .border-slate-300,
     .dark .border-slate-400 {
-        border-color: theme('colors.slate.700');
+        border-color: rgb(215 167 100 / 0.35);
     }
 
     .dark .border-slate-200,
     .dark .border-slate-100,
     .dark .border-slate-200\/80,
     .dark .border-slate-200\/70 {
-        border-color: theme('colors.slate.800');
+        border-color: rgb(215 167 100 / 0.22);
     }
 
     .dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
     .dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
-        border-color: theme('colors.slate.800');
+        border-color: rgb(215 167 100 / 0.18);
     }
 
     .dark .hover\:bg-slate-50:hover,
     .dark .hover\:bg-slate-100:hover {
-        background-color: theme('colors.slate.800');
+        background-color: #2e180b;
     }
 
-    .dark .hover\:border-indigo-300:hover {
-        border-color: theme('colors.indigo.500');
+    .dark .hover\:border-indigo-300:hover,
+    .dark .hover\:border-amber-400:hover {
+        border-color: #d7a764;
     }
 
     .dark .bg-indigo-50,
     .dark .bg-indigo-50\/70 {
-        background-color: rgb(99 102 241 / 0.15);
+        background-color: rgb(215 167 100 / 0.14);
     }
 
     .dark .bg-indigo-100 {
-        background-color: rgb(99 102 241 / 0.2);
+        background-color: rgb(215 167 100 / 0.22);
     }
 
-    .dark .text-indigo-700 {
-        color: theme('colors.indigo.300');
+    .dark .text-indigo-700,
+    .dark .text-indigo-600,
+    .dark .text-indigo-500 {
+        color: #f4c586;
     }
 
     .dark .text-indigo-800 {
-        color: theme('colors.indigo.200');
+        color: #fae2a8;
     }
 
     .dark .border-indigo-100 {
-        border-color: rgb(99 102 241 / 0.3);
+        border-color: rgb(215 167 100 / 0.32);
     }
 
     .dark .bg-emerald-50,
@@ -376,7 +399,7 @@
     }
 
     .dark .to-slate-100 {
-        --tw-gradient-to: theme('colors.slate.950') var(--tw-gradient-to-position);
+        --tw-gradient-to: #140903 var(--tw-gradient-to-position);
     }
 }
 

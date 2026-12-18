@@ -5,12 +5,12 @@
 @section('content')
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Manajemen Pemilih</h1>
-            <p class="text-sm text-slate-500">
+            <h1 class="text-xl font-extrabold text-[#2b1608] dark:text-[#fae2a8]">Manajemen Pemilih</h1>
+            <p class="text-sm text-[#6e4e35] dark:text-[#c7a87d]">
                 {{ number_format($voters->total(), 0, ',', '.') }} ditampilkan dari {{ number_format($stats['total'], 0, ',', '.') }} pemilih
                 ({{ number_format($stats['with_email'], 0, ',', '.') }} punya email,
                 {{ number_format($stats['without_email'], 0, ',', '.') }} belum punya email).
-                Status mengacu pada <span class="font-semibold text-slate-700">{{ $election->election_title }}</span>.
+                Status mengacu pada <span class="font-semibold text-[#4a2810] dark:text-[#faeed7]">{{ $election->election_title }}</span>.
             </p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -24,14 +24,14 @@
                 <div id="export-menu-panel" role="menu" aria-labelledby="export-menu-btn"
                      class="card absolute left-0 z-20 mt-2 hidden w-72 p-1.5 shadow-lg sm:left-auto sm:right-0">
                     <a href="{{ route('admin.voters.export') }}" role="menuitem"
-                       class="block rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800">
-                        <span class="block text-sm font-semibold text-slate-900 dark:text-slate-100">Ekspor Biasa (.csv)</span>
-                        <span class="block text-xs text-slate-500">Format CSV standar tanpa warna.</span>
+                       class="block rounded-xl px-3 py-2 text-left transition hover:bg-[#faf1e1] dark:hover:bg-[#2a1508]">
+                        <span class="block text-sm font-semibold text-[#2b1608] dark:text-[#fae2a8]">Ekspor Biasa (.csv)</span>
+                        <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">Format CSV standar tanpa warna.</span>
                     </a>
                     <a href="{{ route('admin.voters.export-xlsx') }}" role="menuitem"
-                       class="mt-1 block rounded-xl px-3 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800">
-                        <span class="block text-sm font-semibold text-slate-900 dark:text-slate-100">Ekspor Berwarna (.xlsx Excel)</span>
-                        <span class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                       class="mt-1 block rounded-xl px-3 py-2 text-left transition hover:bg-[#faf1e1] dark:hover:bg-[#2a1508]">
+                        <span class="block text-sm font-semibold text-[#2b1608] dark:text-[#fae2a8]">Ekspor Berwarna (.xlsx Excel)</span>
+                        <span class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#6e4e35] dark:text-[#bfa177]">
                             <span class="inline-block rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700">Hijau: Sudah</span>
                             <span class="inline-block rounded bg-rose-100 px-1.5 py-0.5 font-medium text-rose-700">Merah: Belum</span>
                             <span>+ waktu</span>
@@ -105,9 +105,9 @@
     </form>
 
     <div class="card overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3">
-            <p class="text-xs text-slate-600">
-                <span id="selected-count" class="font-bold text-slate-900">0</span> pemilih dipilih
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#c8964e]/35 bg-[#faf1e1]/80 px-4 py-3 dark:border-[#d7a764]/20 dark:bg-[#29160a]">
+            <p class="text-xs text-[#6e4e35] dark:text-[#dfcaa6]">
+                <span id="selected-count" class="font-bold text-[#2b1608] dark:text-[#fae2a8]">0</span> pemilih dipilih
                 <span class="hidden sm:inline">&middot; Centang baris pemilih untuk kirim token atau hapus terpilih sekaligus.</span>
             </p>
             <div class="flex flex-wrap items-center gap-2">
@@ -121,12 +121,12 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
+            <table class="min-w-full divide-y divide-[#c8964e]/35 dark:divide-[#d7a764]/20">
+                <thead class="bg-[#faf1e1] dark:bg-[#29160a]">
                     <tr>
                         <th scope="col" class="table-th w-10">
                             <input id="select-all-voters" type="checkbox"
-                                   class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                   class="h-4 w-4 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]"
                                    aria-label="Pilih semua pemilih di tampilan ini">
                         </th>
                         <th scope="col" class="table-th">Nama</th>
@@ -136,7 +136,7 @@
                         <th scope="col" class="table-th text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
+                <tbody class="divide-y divide-[#c8964e]/20 bg-[#fffdf9] dark:divide-[#d7a764]/15 dark:bg-[#1f1007]">
                     @forelse ($voters as $voter)
                         @php
                             $hasVoted = in_array($voter->id, $votedIds, true);
@@ -150,14 +150,14 @@
                                        data-has-email="{{ $hasEmail ? '1' : '0' }}"
                                        data-has-voted="{{ $hasVoted ? '1' : '0' }}"
                                        aria-label="Pilih {{ $voter->name }}"
-                                       class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                       class="h-4 w-4 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
                             </td>
-                            <td class="table-td font-semibold text-slate-900">{{ $voter->name }}</td>
+                            <td class="table-td font-semibold text-[#2b1608] dark:text-[#faeed7]">{{ $voter->name }}</td>
                             <td class="table-td">
                                 @if ($voter->identifier)
                                     <span class="break-all">{{ $voter->identifier }}</span>
                                 @else
-                                    <span class="text-slate-400">-</span>
+                                    <span class="text-[#8c5a26]/65">-</span>
                                 @endif
                                 @if ($voter->token_sent_at)
                                     <span class="mt-0.5 block text-xs text-emerald-600 dark:text-emerald-400">
@@ -166,7 +166,7 @@
                                 @endif
                             </td>
                             <td class="table-td">
-                                <code class="rounded bg-slate-100 px-2 py-1 text-xs font-bold tracking-widest text-slate-800">{{ $voter->token }}</code>
+                                <code class="rounded border border-[#c8964e]/35 bg-[#faf1e1] px-2 py-1 text-xs font-bold tracking-widest text-[#4a2810] dark:border-[#d7a764]/25 dark:bg-[#2a1508] dark:text-[#fae2a8]">{{ $voter->token }}</code>
                             </td>
                             <td class="table-td">
                                 @if ($hasVoted)
@@ -208,7 +208,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="table-td py-10 text-center text-slate-500">
+                            <td colspan="6" class="table-td py-10 text-center text-[#6e4e35] dark:text-[#bfa177]">
                                 Tidak ada pemilih yang cocok dengan filter.
                             </td>
                         </tr>

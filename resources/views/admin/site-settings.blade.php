@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-slate-900">Tampilan Situs</h1>
-        <p class="text-sm text-slate-500">
+        <h1 class="text-xl font-extrabold text-[#2b1608] dark:text-[#fae2a8]">Tampilan Situs</h1>
+        <p class="text-sm text-[#6e4e35] dark:text-[#c7a87d]">
             Atur nama situs, subjudul, catatan bantuan pemilih, dan logo yang tampil di halaman depan serta seluruh panel.
         </p>
     </div>
@@ -17,8 +17,8 @@
             @method('PUT')
 
             <div>
-                <h2 class="text-base font-bold text-slate-900">Identitas &amp; Teks Halaman Masuk</h2>
-                <p class="mt-0.5 text-xs text-slate-500">
+                <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Identitas &amp; Teks Halaman Masuk</h2>
+                <p class="mt-0.5 text-xs text-[#6e4e35] dark:text-[#bfa177]">
                     Perubahan langsung berlaku di halaman pemilih (<span class="font-mono">{{ parse_url(config('app.url'), PHP_URL_HOST) ?: request()->getHost() }}</span>), tab browser, dan bilik suara.
                 </p>
             </div>
@@ -48,19 +48,19 @@
 
             <div>
                 <label for="logo" class="label">
-                    Logo Situs <span class="font-normal text-slate-400">(JPG, PNG, WEBP &mdash; maks. 2 MB)</span>
+                    Logo Situs <span class="font-normal text-[#8c5a26]/80 dark:text-[#bfa177]">(JPG, PNG, WEBP &mdash; maks. 2 MB)</span>
                 </label>
                 <div class="flex flex-wrap items-center gap-4">
                     <img id="current-logo-thumb" src="{{ $site->logoUrl() }}" alt="Logo {{ $site->site_name }}"
-                         class="h-16 w-16 shrink-0 rounded-full bg-white object-contain p-1 shadow-sm ring-1 ring-slate-200">
+                         class="h-16 w-16 shrink-0 rounded-full bg-white object-contain p-1 shadow-sm ring-2 ring-[#c8964e]/60">
                     <div class="min-w-0 flex-1 space-y-2">
                         <input id="logo" type="file" name="logo" accept="image/jpeg,image/png,image/webp"
-                               class="input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                               class="input file:mr-3 file:rounded-lg file:border-0 file:bg-[#faf1e1] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#8c5a26] hover:file:bg-[#f2e2c4] dark:file:bg-[#2a1508] dark:file:text-[#f4c586]">
                         @if ($site->hasCustomLogo())
-                            <label class="inline-flex items-center gap-2 text-xs text-slate-600">
+                            <label class="inline-flex items-center gap-2 text-xs text-[#6e4e35] dark:text-[#dfcaa6]">
                                 <input id="remove_logo" type="checkbox" name="remove_logo" value="1"
                                        @checked(old('remove_logo'))
-                                       class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                       class="rounded border-[#c8964e]/65 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
                                 Kembalikan ke logo bawaan
                             </label>
                         @endif
@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
                 <button type="submit" class="btn-primary">Simpan Tampilan</button>
                 <a href="{{ route('admin.dashboard') }}" class="btn-secondary">Kembali ke Dasbor</a>
             </div>
@@ -77,50 +77,56 @@
         <div class="card flex flex-col justify-between p-5 lg:col-span-5">
             <div>
                 <div class="mb-4 flex items-center justify-between gap-2">
-                    <h2 class="text-base font-bold text-slate-900">Pratinjau Halaman Pemilih</h2>
-                    <span class="badge bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">Langsung</span>
+                    <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Pratinjau Halaman Pemilih</h2>
+                    <span class="badge bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8]">Langsung</span>
                 </div>
 
-                <div class="rounded-2xl border border-slate-200 bg-slate-100 p-5 dark:border-slate-800 dark:bg-slate-950">
-                    <div class="mb-4 text-center">
-                        <img id="preview-logo"
-                             src="{{ $site->logoUrl() }}"
-                             data-default-src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
-                             data-current-src="{{ $site->logoUrl() }}"
-                             alt="Pratinjau logo"
-                             class="mx-auto mb-3 h-14 w-14 rounded-full bg-white object-contain shadow ring-1 ring-slate-900/10">
-                        <p id="preview-site-name" class="text-base font-bold text-slate-900 dark:text-white">{{ old('site_name', $site->site_name) }}</p>
-                        <p id="preview-subtitle" class="mx-auto mt-1 max-w-xs text-xs text-slate-500 dark:text-indigo-200">{{ old('voter_login_subtitle', $site->voter_login_subtitle) }}</p>
+                <div class="batik-canvas overflow-hidden rounded-2xl border-2 border-[#381c0a] shadow-md dark:border-[#d7a764]/35">
+                    <div class="batik-espresso-top flex items-center justify-center border-b-2 border-[#d7a764] px-2 py-1.5">
+                        <span class="batik-tagline text-[8px] uppercase tracking-[0.14em]">Integritas Suara Penentu &middot; Masa Depan Bersama</span>
                     </div>
-
-                    <div class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
-                        <div class="mb-3 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-center">
-                            <p class="text-[10px] font-semibold uppercase tracking-wide text-indigo-500">Pemilihan</p>
-                            <p class="mt-0.5 text-xs font-bold text-indigo-800">{{ $election->election_title }}</p>
+                    <div class="p-4">
+                        <div class="mb-3.5 text-center">
+                            <img id="preview-logo"
+                                 src="{{ $site->logoUrl() }}"
+                                 data-default-src="{{ \Illuminate\Support\Facades\Vite::asset('resources/assets/logo-kpu.png') }}"
+                                 data-current-src="{{ $site->logoUrl() }}"
+                                 alt="Pratinjau logo"
+                                 class="mx-auto mb-2.5 h-14 w-14 rounded-full bg-white object-contain p-0.5 shadow ring-2 ring-[#c8964e]/75">
+                            <p id="preview-site-name" class="text-base font-extrabold text-[#2b1608] dark:text-[#fae2a8]">{{ old('site_name', $site->site_name) }}</p>
+                            <p id="preview-subtitle" class="mx-auto mt-1 max-w-xs text-xs text-[#6e4e35] dark:text-[#d9bd93]">{{ old('voter_login_subtitle', $site->voter_login_subtitle) }}</p>
                         </div>
 
-                        <p class="text-xs font-bold text-slate-900">Token Pemilih</p>
-                        <div class="mt-1.5 rounded-xl border border-slate-300 bg-slate-50 py-2 text-center font-mono text-sm font-bold tracking-[0.35em] text-slate-400">
-                            XXXXXXXX
+                        <div class="rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-4 shadow-sm dark:border-[#d7a764]/30 dark:bg-[#1f1007]">
+                            <div class="mb-3 rounded-xl border border-[#c8964e]/45 bg-[#faf1e1] px-3 py-2 text-center dark:border-[#d7a764]/25 dark:bg-[#2a1508]">
+                                <p class="text-[10px] font-bold uppercase tracking-wide text-[#8c5a26] dark:text-[#d7a764]">Pemilihan</p>
+                                <p class="mt-0.5 text-xs font-bold text-[#2b1608] dark:text-[#fae2a8]">{{ $election->election_title }}</p>
+                            </div>
+
+                            <p class="text-xs font-bold text-[#2b1608] dark:text-[#fae2a8]">Token Pemilih</p>
+                            <div class="mt-1.5 rounded-xl border border-[#c8964e]/55 bg-[#fdfaf4] py-2 text-center font-mono text-sm font-bold tracking-[0.35em] text-[#bfa382] dark:border-[#d7a764]/30 dark:bg-[#221107]">
+                                XXXXXXXX
+                            </div>
+                            <div class="mt-3 rounded-xl py-2 text-center text-xs font-semibold text-white" style="background: linear-gradient(135deg, #6e3d16 0%, #9a5b13 60%, #b97a26 100%);">
+                                Masuk &amp; Mulai Memilih
+                            </div>
+                            <p id="preview-note" class="mt-3 whitespace-pre-line text-center text-[11px] leading-relaxed text-[#6e4e35] dark:text-[#c7a87d]">{{ old('voter_login_note', $site->voter_login_note) }}</p>
                         </div>
-                        <div class="mt-3 rounded-xl bg-indigo-600 py-2 text-center text-xs font-semibold text-white">
-                            Masuk &amp; Mulai Memilih
-                        </div>
-                        <p id="preview-note" class="mt-3 whitespace-pre-line text-center text-[11px] leading-relaxed text-slate-500">{{ old('voter_login_note', $site->voter_login_note) }}</p>
+
+                        <p class="mt-3 text-center text-[11px] text-[#7b5839] dark:text-[#bfa177]">
+                            &copy; {{ now()->year }} <span id="preview-footer-name">{{ old('site_name', $site->site_name) }}</span>
+                        </p>
                     </div>
-
-                    <p class="mt-3 text-center text-[11px] text-slate-400">
-                        &copy; {{ now()->year }} <span id="preview-footer-name">{{ old('site_name', $site->site_name) }}</span>
-                    </p>
+                    <div class="batik-espresso-bottom h-3 border-t-2 border-[#d7a764]"></div>
                 </div>
             </div>
 
-            <p class="mt-3 text-xs text-slate-500">
-                Judul pemilihan (<span class="font-medium text-slate-700">{{ $election->election_title }}</span>) dan jadwal tetap diatur melalui menu
+            <p class="mt-3 text-xs text-[#6e4e35] dark:text-[#bfa177]">
+                Judul pemilihan (<span class="font-medium text-[#2b1608] dark:text-[#faeed7]">{{ $election->election_title }}</span>) dan jadwal tetap diatur melalui menu
                 @if (auth()->user()->isSuperadmin())
-                    <a href="{{ route('superadmin.settings.edit') }}" class="font-semibold text-indigo-600 hover:text-indigo-800">Pengaturan Pemilihan</a>.
+                    <a href="{{ route('superadmin.settings.edit') }}" class="font-semibold text-[#8c5a26] underline decoration-[#c8964e]/60 underline-offset-4 hover:text-[#4a2810] dark:text-[#f4c586]">Pengaturan Pemilihan</a>.
                 @else
-                    <span class="font-medium text-slate-700">Pengaturan Pemilihan</span> oleh Superadmin.
+                    <span class="font-medium text-[#2b1608] dark:text-[#faeed7]">Pengaturan Pemilihan</span> oleh Superadmin.
                 @endif
             </p>
         </div>

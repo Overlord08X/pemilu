@@ -7,43 +7,39 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#4338ca">
+    <meta name="theme-color" content="#381c0a">
     <link rel="icon" type="image/png" href="{{ $site->faviconUrl() }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <title>@yield('title', 'Masuk') &middot; {{ $site->site_name }}</title>
     @include('partials.theme-script')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full bg-slate-100 dark:bg-slate-950">
-<div class="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-        <div class="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-400/30 blur-3xl dark:bg-indigo-600/40"></div>
-        <div class="absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/20"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.18),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(49,46,129,0.55),transparent_60%)]"></div>
-    </div>
+<body class="min-h-full bg-[#281305] text-[#2b1608] antialiased dark:text-[#f4e4c7]">
+<div class="batik-shell relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip">
+    @include('partials.batik-frame', ['uid' => 'guest'])
 
-    <div class="absolute right-4 top-4">
+    <div class="absolute z-30" style="top: calc(var(--frame-top) + 12px); right: calc(var(--frame-side) + 12px);">
         @include('partials.theme-toggle')
     </div>
 
-    <div class="relative w-full max-w-md">
-        <div class="mb-6 text-center">
+    <main class="batik-content relative z-30 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center">
+        <div class="mb-5 w-full text-center">
             <img src="{{ $site->logoUrl() }}"
                  alt="Logo {{ $site->site_name }}"
-                 class="mx-auto mb-4 h-20 w-20 rounded-full bg-white object-contain shadow-lg shadow-indigo-600/15 ring-1 ring-slate-900/10 dark:shadow-black/40 dark:ring-white/20">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">{{ $site->site_name }}</h1>
-            <p class="mx-auto mt-1.5 max-w-sm text-sm text-slate-500 dark:text-indigo-200">@yield('subtitle', 'Pemilihan daring yang aman dan rahasia.')</p>
+                 class="mx-auto mb-3.5 h-20 w-20 rounded-full bg-white object-contain p-1 shadow-[0_8px_24px_rgba(53,28,10,0.16)] ring-2 ring-[#c8964e]/75 dark:shadow-black/50 dark:ring-[#d7a764]/60">
+            <h1 class="text-xl font-extrabold tracking-tight text-[#2b1608] dark:text-[#fae2a8] sm:text-2xl">{{ $site->site_name }}</h1>
+            <p class="mx-auto mt-1.5 max-w-sm text-sm text-[#6e4e35] dark:text-[#d9bd93]">@yield('subtitle', 'Pemilihan daring yang aman dan rahasia.')</p>
         </div>
 
-        <div class="rounded-3xl bg-white p-6 shadow-2xl shadow-slate-900/10 ring-1 ring-slate-900/5 dark:bg-slate-900 dark:shadow-black/40 dark:ring-white/10 sm:p-8">
+        <div class="w-full rounded-3xl border border-[#c8964e]/55 bg-[#fffdf9]/95 p-6 shadow-[0_20px_55px_rgba(53,28,10,0.12)] dark:border-[#d7a764]/30 dark:bg-[#1f1007]/95 dark:shadow-black/50 sm:p-8">
             @include('partials.flash', ['skipErrors' => $__env->hasSection('inline-errors')])
             @yield('content')
         </div>
 
-        <p class="mt-6 text-center text-xs text-slate-400 dark:text-indigo-200/70">
+        <p class="mt-5 text-center text-xs font-medium text-[#7b5839] dark:text-[#bfa177]">
             &copy; {{ now()->year }} {{ $site->site_name }}
         </p>
-    </div>
+    </main>
 </div>
 @stack('scripts')
 </body>

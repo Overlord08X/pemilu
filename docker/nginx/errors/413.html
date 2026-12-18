@@ -4,104 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#4338ca">
+<meta name="theme-color" content="#381c0a">
 <link rel="icon" type="image/png" href="/favicon.png">
 <title>Ukuran Berkas Melebihi Batas &middot; E-Voting PPI Sakarya</title>
 <script>
 (() => {
   const s = localStorage.getItem('theme');
-  const d = s ? s === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const d = s === 'dark';
   document.documentElement.classList.toggle('dark', d);
   document.documentElement.style.colorScheme = d ? 'dark' : 'light';
 })();
 </script>
 <style>
 :root {
-  --bg: #f1f5f9;
-  --fg: #0f172a;
-  --muted: #475569;
-  --soft: #64748b;
-  --card: #ffffff;
-  --card-ring: rgba(15, 23, 42, .06);
-  --box: #f8fafc;
-  --box-bd: #e2e8f0;
-  --track: #e2e8f0;
-  --btn2-bg: #ffffff;
-  --btn2-fg: #334155;
-  --btn2-bd: #cbd5e1;
-  --btn2-hover: #f8fafc;
+  --bg: linear-gradient(160deg, #fdfaf4 0%, #f8efe0 58%, #f0dfc4 100%);
+  --fg: #2b1608;
+  --muted: #4a2810;
+  --soft: #6e4e35;
+  --card: #fffdf9;
+  --card-ring: rgba(200, 150, 78, .55);
+  --box: #faf1e1;
+  --box-bd: rgba(200, 150, 78, .4);
+  --track: #eadbc3;
+  --btn2-bg: #faf1e1;
+  --btn2-fg: #4a2810;
+  --btn2-bd: rgba(200, 150, 78, .6);
+  --btn2-hover: #f2e2c4;
   --badge-bg: #fef3c7;
-  --badge-fg: #92400e;
-  --badge-bd: #fde68a;
-  --icon-bg: #fffbeb;
-  --icon-fg: #d97706;
-  --icon-ring: rgba(254,243,199,.85);
-  --bar: #f59e0b;
+  --badge-fg: #78350f;
+  --badge-bd: #d7a764;
+  --icon-bg: #faf1e1;
+  --icon-fg: #9a5b13;
+  --icon-ring: rgba(215,167,100,.25);
+  --bar: #c78d42;
 }
 html.dark {
-  --bg: #020617;
-  --fg: #f8fafc;
-  --muted: #cbd5e1;
-  --soft: #94a3b8;
-  --card: #0f172a;
-  --card-ring: rgba(255, 255, 255, .1);
-  --box: rgba(30, 41, 59, .65);
-  --box-bd: #1e293b;
-  --track: #334155;
-  --btn2-bg: #0f172a;
-  --btn2-fg: #e2e8f0;
-  --btn2-bd: #334155;
-  --btn2-hover: #1e293b;
-  --badge-bg: rgba(245,158,11,.16);
-  --badge-fg: #fcd34d;
-  --badge-bd: rgba(245,158,11,.3);
-  --icon-bg: rgba(245,158,11,.16);
-  --icon-fg: #fbbf24;
-  --icon-ring: rgba(245,158,11,.1);
+  --bg: linear-gradient(160deg, #1b0d05 0%, #140903 60%, #0e0602 100%);
+  --fg: #faeed7;
+  --muted: #eedbc0;
+  --soft: #bfa177;
+  --card: #1f1007;
+  --card-ring: rgba(215, 167, 100, .3);
+  --box: #29160a;
+  --box-bd: rgba(215, 167, 100, .25);
+  --track: #3a1f0d;
+  --btn2-bg: #2a1508;
+  --btn2-fg: #eed09d;
+  --btn2-bd: rgba(215, 167, 100, .35);
+  --btn2-hover: #381c0a;
+  --badge-bg: rgba(215,167,100,.18);
+  --badge-fg: #fae2a8;
+  --badge-bd: rgba(215,167,100,.35);
+  --icon-bg: rgba(215,167,100,.16);
+  --icon-fg: #f4c586;
+  --icon-ring: rgba(215,167,100,.12);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); -webkit-font-smoothing: antialiased; }
-.wrap { position: relative; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; overflow: hidden; }
+.wrap { position: relative; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 68px 20px 56px; overflow: hidden; border-left: 8px solid #2b1406; border-right: 8px solid #2b1406; }
+.wrap::before { content: "INTEGRITAS SUARA PENENTU · MASA DEPAN BERSAMA"; position: fixed; top: 0; left: 0; right: 0; height: 42px; display: flex; align-items: center; justify-content: center; background: #381c0a; color: #eed09d; font-family: Georgia, serif; font-size: 10px; letter-spacing: .16em; border-bottom: 3px solid #d7a764; z-index: 5; }
+.wrap::after { content: ""; position: fixed; bottom: 0; left: 0; right: 0; height: 28px; background: #2f1808; border-top: 3px solid #d7a764; z-index: 5; }
 .glow-a, .glow-b { position: fixed; border-radius: 9999px; filter: blur(64px); pointer-events: none; z-index: 0; }
-.glow-a { width: 288px; height: 288px; left: -96px; top: -96px; background: rgba(129, 140, 248, .28); }
-.glow-b { width: 320px; height: 320px; right: -64px; bottom: -112px; background: rgba(110, 231, 183, .22); }
-.theme-btn { position: fixed; top: 16px; right: 16px; z-index: 10; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--btn2-bd); background: var(--btn2-bg); color: var(--btn2-fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.glow-a { width: 288px; height: 288px; left: -96px; top: -96px; background: rgba(215, 167, 100, .24); }
+.glow-b { width: 320px; height: 320px; right: -64px; bottom: -112px; background: rgba(154, 91, 19, .18); }
+.theme-btn { position: fixed; top: 54px; right: 18px; z-index: 10; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--btn2-bd); background: var(--btn2-bg); color: var(--btn2-fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
 .theme-btn:hover { background: var(--btn2-hover); }
 .theme-btn svg { width: 16px; height: 16px; }
 html.dark .sun { display: none; }
 html:not(.dark) .moon { display: none; }
 .container { position: relative; z-index: 1; width: 100%; max-width: 448px; }
-.brand { text-align: center; margin-bottom: 24px; }
+.brand { text-align: center; margin-bottom: 20px; }
 .brand a { display: inline-block; border-radius: 9999px; }
-.brand img { width: 64px; height: 64px; border-radius: 9999px; background: #fff; object-fit: contain; box-shadow: 0 10px 25px rgba(79,70,229,.15); border: 1px solid rgba(15,23,42,.08); display: block; margin: 0 auto 12px; }
-.brand-name { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+.brand img { width: 64px; height: 64px; border-radius: 9999px; background: #fff; object-fit: contain; padding: 3px; box-shadow: 0 10px 25px rgba(53,28,10,.16); border: 2px solid rgba(200,150,78,.75); display: block; margin: 0 auto 12px; }
+.brand-name { font-size: 16px; font-weight: 800; margin: 0; letter-spacing: -.01em; }
 .brand-sub { font-size: 12px; color: var(--soft); margin: 4px 0 0; }
-.card { background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .16); border: 1px solid var(--card-ring); }
-.top-bar { height: 6px; width: 100%; background: linear-gradient(90deg, #fbbf24, #f97316, #6366f1); }
+.card { background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(53, 28, 10, .14); border: 1px solid var(--card-ring); }
+.top-bar { height: 6px; width: 100%; background: linear-gradient(90deg, #8c5a26, #d7a764, #f4c586); }
 .body { padding: 28px 24px; text-align: center; }
 @media (min-width: 640px) { .body { padding: 32px; } }
 .icon-wrap { width: 64px; height: 64px; margin: 0 auto; border-radius: 16px; background: var(--icon-bg); color: var(--icon-fg); box-shadow: 0 0 0 8px var(--icon-ring); display: flex; align-items: center; justify-content: center; }
 .icon-wrap svg { width: 32px; height: 32px; }
 .badge { display: inline-flex; align-items: center; margin-top: 18px; padding: 4px 12px; border-radius: 9999px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: var(--badge-bg); color: var(--badge-fg); border: 1px solid var(--badge-bd); }
-h1 { margin: 14px 0 0; font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
+h1 { margin: 14px 0 0; font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
 .msg { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .hint { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--soft); }
 .timer-box { margin-top: 20px; padding: 14px; border-radius: 16px; background: var(--box); border: 1px solid var(--box-bd); text-align: left; }
 .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
-.toggle-btn { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: #4f46e5; cursor: pointer; flex-shrink: 0; }
-html.dark .toggle-btn { color: #818cf8; }
+.toggle-btn { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: #8c5a26; cursor: pointer; flex-shrink: 0; }
+html.dark .toggle-btn { color: #f4c586; }
 .track { margin-top: 10px; height: 6px; width: 100%; border-radius: 9999px; background: var(--track); overflow: hidden; }
 .fill { height: 100%; width: 100%; border-radius: 9999px; background: var(--bar); transition: width 1s linear; }
 .actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
 .sub-actions { display: grid; gap: 10px; grid-template-columns: 1fr; }
 .sub-actions.two { grid-template-columns: 1fr 1fr; }
-.btn-primary, .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
-.btn-primary { background: #4f46e5; color: #fff; border: none; box-shadow: 0 2px 6px rgba(79,70,229,.25); }
-.btn-primary:hover { background: #4338ca; }
+.btn-primary, .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: filter .15s, background .15s, border-color .15s, transform .1s; }
+.btn-primary { background: linear-gradient(135deg, #6e3d16 0%, #9a5b13 55%, #b97a26 100%); color: #fffdf8; border: 1px solid rgba(125,71,19,.6); box-shadow: 0 6px 18px rgba(110,61,22,.25); }
+.btn-primary:hover { filter: brightness(1.08); }
 .btn-primary svg { width: 16px; height: 16px; }
 .btn-secondary { background: var(--btn2-bg); color: var(--btn2-fg); border: 1px solid var(--btn2-bd); }
 .btn-secondary:hover { background: var(--btn2-hover); }
-.foot { margin-top: 24px; text-align: center; font-size: 12px; color: var(--soft); }
+.foot { margin-top: 20px; text-align: center; font-size: 12px; color: var(--soft); }
 .hidden { display: none; }
 </style>
 </head>

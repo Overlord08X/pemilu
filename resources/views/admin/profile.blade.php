@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-slate-900">Profil Saya</h1>
-        <p class="text-sm text-slate-500">
+        <h1 class="text-xl font-extrabold text-[#2b1608] dark:text-[#fae2a8]">Profil Saya</h1>
+        <p class="text-sm text-[#6e4e35] dark:text-[#c7a87d]">
             Kelola informasi akun dan perbarui kata sandi Anda secara berkala.
         </p>
     </div>
@@ -15,12 +15,12 @@
             @csrf
             @method('PUT')
 
-            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center justify-between gap-2 border-b border-[#c8964e]/35 pb-3 dark:border-[#d7a764]/20">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Informasi Akun</h2>
-                    <p class="text-xs text-slate-500">Dipakai untuk masuk ke panel pengelola.</p>
+                    <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Informasi Akun</h2>
+                    <p class="text-xs text-[#6e4e35] dark:text-[#bfa177]">Dipakai untuk masuk ke panel pengelola.</p>
                 </div>
-                <span class="badge bg-indigo-100 text-indigo-700">
+                <span class="badge bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8]">
                     {{ $user->isSuperadmin() ? 'Superadmin' : 'Admin' }}
                 </span>
             </div>
@@ -37,7 +37,7 @@
                        value="{{ old('email', $user->email) }}" class="input">
             </div>
 
-            <div class="border-t border-slate-100 pt-4">
+            <div class="border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
                 <button type="submit" class="btn-primary">Simpan Profil</button>
             </div>
         </form>
@@ -46,9 +46,9 @@
             @csrf
             @method('PUT')
 
-            <div class="border-b border-slate-100 pb-3">
-                <h2 class="text-base font-bold text-slate-900">Ubah Kata Sandi</h2>
-                <p class="text-xs text-slate-500">Gunakan minimal 8 karakter yang sulit ditebak.</p>
+            <div class="border-b border-[#c8964e]/35 pb-3 dark:border-[#d7a764]/20">
+                <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Ubah Kata Sandi</h2>
+                <p class="text-xs text-[#6e4e35] dark:text-[#bfa177]">Gunakan minimal 8 karakter yang sulit ditebak.</p>
             </div>
 
             <div>
@@ -57,7 +57,7 @@
                     <input id="current_password" type="password" name="current_password" required
                            autocomplete="current-password" class="input pr-20">
                     <button type="button" data-toggle-pw="current_password" aria-pressed="false"
-                            class="absolute inset-y-0 right-1 my-auto flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+                            class="absolute inset-y-0 right-1 my-auto flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-[#6e4e35] transition hover:bg-[#faf1e1] hover:text-[#2b1608] dark:text-[#d7a764] dark:hover:bg-[#2a1508]">
                         Lihat
                     </button>
                 </div>
@@ -65,13 +65,13 @@
 
             <div>
                 <label for="password" class="label">
-                    Kata Sandi Baru <span class="font-normal text-slate-400">(min. 8 karakter)</span>
+                    Kata Sandi Baru <span class="font-normal text-[#8c5a26]/80 dark:text-[#bfa177]">(min. 8 karakter)</span>
                 </label>
                 <div class="relative">
                     <input id="password" type="password" name="password" required minlength="8"
                            autocomplete="new-password" class="input pr-20">
                     <button type="button" data-toggle-pw="password" aria-pressed="false"
-                            class="absolute inset-y-0 right-1 my-auto flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+                            class="absolute inset-y-0 right-1 my-auto flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-[#6e4e35] transition hover:bg-[#faf1e1] hover:text-[#2b1608] dark:text-[#d7a764] dark:hover:bg-[#2a1508]">
                         Lihat
                     </button>
                 </div>
@@ -83,13 +83,13 @@
                     <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8"
                            autocomplete="new-password" class="input pr-20">
                     <button type="button" data-toggle-pw="password_confirmation" aria-pressed="false"
-                            class="absolute inset-y-0 right-1 my-auto flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+                            class="absolute inset-y-0 right-1 my-auto flex h-9 items-center rounded-lg px-3 text-xs font-semibold text-[#6e4e35] transition hover:bg-[#faf1e1] hover:text-[#2b1608] dark:text-[#d7a764] dark:hover:bg-[#2a1508]">
                         Lihat
                     </button>
                 </div>
             </div>
 
-            <div class="border-t border-slate-100 pt-4">
+            <div class="border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
                 <button type="submit" class="btn-primary">Perbarui Kata Sandi</button>
             </div>
         </form>

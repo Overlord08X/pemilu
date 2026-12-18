@@ -11,8 +11,8 @@
 
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Dasbor Pemantauan</h1>
-            <p class="text-sm text-slate-500">
+            <h1 class="text-xl font-extrabold tracking-tight text-[#2b1608] dark:text-[#fae2a8] sm:text-2xl">Dasbor Pemantauan</h1>
+            <p class="text-sm text-[#6e4e35] dark:text-[#c7a87d]">
                 {{ $election->election_title }} &middot; diperbarui otomatis setiap 10 detik.
             </p>
         </div>
@@ -20,7 +20,7 @@
             <a href="{{ route('public.dashboard') }}" target="_blank" rel="noopener" class="btn-secondary btn-sm">
                 Lihat Layar Publik &#8599;
             </a>
-            <span id="election-state-badge" class="badge {{ $state === 'open' ? 'bg-indigo-100 text-indigo-700' : ($state === 'ended' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700') }}">
+            <span id="election-state-badge" class="badge {{ $state === 'open' ? 'bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8]' : ($state === 'ended' ? 'bg-emerald-100 text-emerald-700' : 'bg-[#faf1e1] text-[#6e4e35] ring-1 ring-[#c8964e]/35 dark:bg-[#2a1508] dark:text-[#d9bd93]') }}">
                 {{ $election->stateLabel() }}
             </span>
             <span class="badge bg-emerald-100 text-emerald-700">
@@ -36,13 +36,13 @@
         </div>
         <div class="stat-card">
             <p class="stat-label">Suara Masuk</p>
-            <p id="stat-votes" class="stat-value text-indigo-600">{{ number_format($summary['votes_cast'], 0, ',', '.') }}</p>
+            <p id="stat-votes" class="stat-value text-[#9a5b13] dark:text-[#f4c586]">{{ number_format($summary['votes_cast'], 0, ',', '.') }}</p>
         </div>
         <div class="stat-card">
             <p class="stat-label">Partisipasi</p>
-            <p id="stat-participation" class="stat-value text-emerald-600">{{ $summary['participation'] }}%</p>
+            <p id="stat-participation" class="stat-value text-emerald-700 dark:text-emerald-400">{{ $summary['participation'] }}%</p>
             <div class="bar mt-3">
-                <div id="stat-participation-bar" class="bar-fill bg-emerald-500"
+                <div id="stat-participation-bar" class="bar-fill"
                      style="width: {{ min(max($summary['participation'], 0), 100) }}%"></div>
             </div>
         </div>
@@ -50,8 +50,8 @@
 
     <div class="card mt-5 p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Perolehan Suara per Kandidat</h2>
-            <p class="text-xs text-slate-400">Diperbarui: <span id="stat-updated" class="tabular-nums">{{ \App\Support\DualTime::clock(now()) }}</span></p>
+            <h2 class="text-sm font-bold uppercase tracking-wide text-[#8c5a26] dark:text-[#d7a764]">Perolehan Suara per Kandidat</h2>
+            <p class="text-xs text-[#6e4e35] dark:text-[#bfa177]">Diperbarui: <span id="stat-updated" class="tabular-nums">{{ \App\Support\DualTime::clock(now()) }}</span></p>
         </div>
 
         <div id="candidate-bars" class="mt-4 space-y-4">
@@ -62,15 +62,15 @@
                         <div class="flex min-w-0 items-center gap-3">
                             @if ($candidate['photo_url'])
                                 <img src="{{ $candidate['photo_url'] }}" alt="{{ $candidate['name'] }}"
-                                     class="h-10 w-10 shrink-0 rounded-xl object-cover object-[50%_25%] ring-1 ring-slate-200">
+                                     class="h-10 w-10 shrink-0 rounded-xl object-cover object-[50%_25%] ring-2 ring-[#d7a764]/50">
                             @endif
-                            <p class="min-w-0 font-semibold text-slate-800">
-                                <span class="text-slate-400">No. {{ $candidate['number'] }}</span> &middot; {{ $candidate['name'] }}
+                            <p class="min-w-0 font-semibold text-[#2b1608] dark:text-[#faeed7]">
+                                <span class="text-[#8c5a26] dark:text-[#d7a764]">No. {{ $candidate['number'] }}</span> &middot; {{ $candidate['name'] }}
                             </p>
                         </div>
                         <p class="whitespace-nowrap tabular-nums">
-                            <span data-votes class="font-bold text-slate-900">{{ $candidate['votes'] }}</span>
-                            <span class="text-xs text-slate-500">(<span data-percentage>{{ $candidate['percentage'] }}</span>%)</span>
+                            <span data-votes class="font-bold text-[#2b1608] dark:text-[#fae2a8]">{{ $candidate['votes'] }}</span>
+                            <span class="text-xs text-[#6e4e35] dark:text-[#bfa177]">(<span data-percentage>{{ $candidate['percentage'] }}</span>%)</span>
                         </p>
                     </div>
                     <div class="bar">
@@ -81,29 +81,29 @@
         </div>
 
         @if ($summary['candidates']->isEmpty())
-            <p class="mt-4 text-sm text-slate-500">Belum ada kandidat terdaftar.</p>
+            <p class="mt-4 text-sm text-[#6e4e35] dark:text-[#bfa177]">Belum ada kandidat terdaftar.</p>
         @endif
     </div>
 
     <div class="card mt-5 p-5">
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#c8964e]/35 pb-4 dark:border-[#d7a764]/20">
             <div>
-                <h2 class="text-base font-bold text-slate-900">Konfirmasi &amp; Transparansi Persentase Publik</h2>
-                <p class="mt-0.5 text-xs text-slate-500">
+                <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Konfirmasi &amp; Transparansi Persentase Publik</h2>
+                <p class="mt-0.5 text-xs text-[#6e4e35] dark:text-[#c7a87d]">
                     Layar publik menampilkan jumlah suara dan persentase hitungan sistem secara langsung (real-time). Setelah pemilihan selesai, panitia dapat mengesahkan perhitungan resmi (sistem/manual) beserta rincian transparansinya.
                 </p>
             </div>
             @if ($summary['confirmed'])
                 <span class="badge bg-emerald-100 text-emerald-700">Sudah Dikonfirmasi &amp; Publik</span>
             @elseif ($canConfirm)
-                <span class="badge bg-amber-100 text-amber-700">Menunggu Konfirmasi</span>
+                <span class="badge bg-amber-100 text-amber-800">Menunggu Konfirmasi</span>
             @else
-                <span class="badge bg-slate-100 text-slate-600">Pemilihan Belum Selesai</span>
+                <span class="badge bg-[#faf1e1] text-[#6e4e35] ring-1 ring-[#c8964e]/35 dark:bg-[#2a1508] dark:text-[#d9bd93]">Pemilihan Belum Selesai</span>
             @endif
         </div>
 
         @if (! $canConfirm)
-            <div class="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+            <div class="mt-4 rounded-xl border border-[#c8964e]/30 bg-[#faf1e1]/75 p-4 text-sm text-[#4a2810] dark:border-[#d7a764]/20 dark:bg-[#29160a] dark:text-[#dfcaa6]">
                 Konfirmasi perhitungan persentase akan aktif otomatis setelah pemilihan berakhir
                 (waktu berakhir pada <span class="font-semibold">{{ \App\Support\DualTime::format($election->end_time) }}</span>
                 atau seluruh <span class="font-semibold">{{ number_format($summary['total_voters'], 0, ',', '.') }}</span> pemilih telah menggunakan hak pilih).
@@ -138,21 +138,21 @@
                 @csrf
 
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition hover:border-indigo-300 {{ $selectedMode === 'system' ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200' }}" data-mode-card="system">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition hover:border-[#b67926] {{ $selectedMode === 'system' ? 'border-[#b67926] bg-[#faebd0]/75 dark:border-[#d7a764] dark:bg-[#d7a764]/15' : 'border-[#c8964e]/45 dark:border-[#d7a764]/25' }}" data-mode-card="system">
                         <input type="radio" name="mode" value="system" @checked($selectedMode === 'system')
-                               class="mt-1 text-indigo-600 focus:ring-indigo-500" data-calc-mode>
+                               class="mt-1 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]" data-calc-mode>
                         <span>
-                            <span class="block text-sm font-bold text-slate-900">Hitung Otomatis Sistem</span>
-                            <span class="mt-0.5 block text-xs text-slate-500">Sistem menghitung persentase langsung dari suara masuk &divide; total pembagi &times; 100%.</span>
+                            <span class="block text-sm font-bold text-[#2b1608] dark:text-[#fae2a8]">Hitung Otomatis Sistem</span>
+                            <span class="mt-0.5 block text-xs text-[#6e4e35] dark:text-[#c7a87d]">Sistem menghitung persentase langsung dari suara masuk &divide; total pembagi &times; 100%.</span>
                         </span>
                     </label>
 
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition hover:border-indigo-300 {{ $selectedMode === 'manual' ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200' }}" data-mode-card="manual">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition hover:border-[#b67926] {{ $selectedMode === 'manual' ? 'border-[#b67926] bg-[#faebd0]/75 dark:border-[#d7a764] dark:bg-[#d7a764]/15' : 'border-[#c8964e]/45 dark:border-[#d7a764]/25' }}" data-mode-card="manual">
                         <input type="radio" name="mode" value="manual" @checked($selectedMode === 'manual')
-                               class="mt-1 text-indigo-600 focus:ring-indigo-500" data-calc-mode>
+                               class="mt-1 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]" data-calc-mode>
                         <span>
-                            <span class="block text-sm font-bold text-slate-900">Perhitungan Manual Panitia</span>
-                            <span class="mt-0.5 block text-xs text-slate-500">Isi atau sesuaikan persentase resmi tiap kandidat secara manual dan cantumkan keterangannya.</span>
+                            <span class="block text-sm font-bold text-[#2b1608] dark:text-[#fae2a8]">Perhitungan Manual Panitia</span>
+                            <span class="mt-0.5 block text-xs text-[#6e4e35] dark:text-[#c7a87d]">Isi atau sesuaikan persentase resmi tiap kandidat secara manual dan cantumkan keterangannya.</span>
                         </span>
                     </label>
                 </div>
@@ -166,9 +166,9 @@
                         <p class="hint">Bawaan: {{ number_format($summary['votes_cast'], 0, ',', '.') }} total suara masuk. Ditampilkan transparan di layar publik.</p>
                     </div>
                     <div class="flex flex-col justify-end">
-                        <div class="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm">
-                            <span class="text-slate-600">Total Persentase Terkonfirmasi</span>
-                            <span id="calc-total-pct" class="font-bold tabular-nums text-indigo-600">0%</span>
+                        <div class="flex items-center justify-between rounded-xl border border-[#c8964e]/35 bg-[#faf1e1]/75 px-4 py-3 text-sm dark:border-[#d7a764]/20 dark:bg-[#29160a]">
+                            <span class="text-[#4a2810] dark:text-[#dfcaa6]">Total Persentase Terkonfirmasi</span>
+                            <span id="calc-total-pct" class="font-bold tabular-nums text-[#9a5b13] dark:text-[#f4c586]">0%</span>
                         </div>
                         <button type="button" id="copy-system-pct" class="btn-secondary btn-sm mt-2 self-start {{ $selectedMode === 'manual' ? '' : 'hidden' }}">
                             Salin dari Hitungan Sistem
@@ -176,9 +176,9 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="min-w-full divide-y divide-slate-200">
-                        <thead class="bg-slate-50">
+                <div class="overflow-x-auto rounded-xl border border-[#c8964e]/40 dark:border-[#d7a764]/25">
+                    <table class="min-w-full divide-y divide-[#c8964e]/30 dark:divide-[#d7a764]/20">
+                        <thead class="bg-[#faf1e1] dark:bg-[#29160a]">
                             <tr>
                                 <th scope="col" class="table-th">Calon Ketua</th>
                                 <th scope="col" class="table-th text-right">Suara</th>
@@ -186,20 +186,20 @@
                                 <th scope="col" class="table-th text-right">Persentase Resmi (%)</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 bg-white">
+                        <tbody class="divide-y divide-[#c8964e]/20 bg-[#fffdf9] dark:divide-[#d7a764]/15 dark:bg-[#1f1007]">
                             @foreach ($summary['candidates'] as $candidate)
                                 @php
                                     $cid = (string) $candidate['id'];
                                     $initialManual = old("percentages.{$cid}", $candidate['official_percentage'] ?? $candidate['percentage']);
                                 @endphp
                                 <tr data-calc-row="{{ $cid }}" data-votes="{{ $candidate['votes'] }}">
-                                    <td class="table-td font-semibold text-slate-900">
+                                    <td class="table-td font-semibold text-[#2b1608] dark:text-[#faeed7]">
                                         No. {{ $candidate['number'] }} &middot; {{ $candidate['name'] }}
                                     </td>
                                     <td class="table-td text-right tabular-nums">
                                         {{ number_format($candidate['votes'], 0, ',', '.') }}
                                     </td>
-                                    <td class="table-td text-right tabular-nums text-slate-500">
+                                    <td class="table-td text-right tabular-nums text-[#6e4e35] dark:text-[#bfa177]">
                                         <span data-sys-pct>{{ $candidate['percentage'] }}</span>%
                                     </td>
                                     <td class="table-td text-right">
@@ -210,7 +210,7 @@
                                                    data-manual-input
                                                    aria-label="Persentase {{ $candidate['name'] }}"
                                                    class="input !min-h-[38px] w-28 text-right font-semibold tabular-nums">
-                                            <span class="text-xs font-semibold text-slate-500">%</span>
+                                            <span class="text-xs font-semibold text-[#6e4e35] dark:text-[#bfa177]">%</span>
                                         </div>
                                     </td>
                                 </tr>
@@ -220,33 +220,33 @@
                 </div>
 
                 <div>
-                    <label for="note" class="label">Catatan Transparansi Perhitungan <span class="font-normal text-slate-400">(opsional)</span></label>
+                    <label for="note" class="label">Catatan Transparansi Perhitungan <span class="font-normal text-[#8c5a26]/75">(opsional)</span></label>
                     <textarea id="note" name="note" rows="2" maxlength="1000" class="input"
                               placeholder="Contoh: Dihitung berdasarkan seluruh suara sah masuk sesuai berita acara KPU PPI Sakarya.">{{ old('note', $election->results_note) }}</textarea>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
                     <button type="submit" class="btn-primary">
                         {{ $summary['confirmed'] ? 'Perbarui & Publikasikan Hasil' : 'Konfirmasi & Tampilkan Rincian Resmi' }}
                     </button>
-                    <span class="text-xs text-slate-500">Semua angka suara, pembagi, dan catatan dapat dilihat publik.</span>
+                    <span class="text-xs text-[#6e4e35] dark:text-[#bfa177]">Semua angka suara, pembagi, dan catatan dapat dilihat publik.</span>
                 </div>
             </form>
         @endif
     </div>
 
     <div class="mt-5 grid gap-3 sm:grid-cols-3">
-        <a href="{{ route('admin.voters.index') }}" class="card flex items-center justify-between p-4 transition hover:border-indigo-300 hover:shadow">
-            <span class="text-sm font-semibold text-slate-700">Kelola Pemilih</span>
-            <span class="text-indigo-600" aria-hidden="true">&rarr;</span>
+        <a href="{{ route('admin.voters.index') }}" class="card flex items-center justify-between p-4 transition hover:border-[#b67926] hover:shadow-md">
+            <span class="text-sm font-semibold text-[#4a2810] dark:text-[#faeed7]">Kelola Pemilih</span>
+            <span class="text-[#9a5b13] dark:text-[#f4c586]" aria-hidden="true">&rarr;</span>
         </a>
-        <a href="{{ route('admin.candidates.index') }}" class="card flex items-center justify-between p-4 transition hover:border-indigo-300 hover:shadow">
-            <span class="text-sm font-semibold text-slate-700">Kelola Kandidat</span>
-            <span class="text-indigo-600" aria-hidden="true">&rarr;</span>
+        <a href="{{ route('admin.candidates.index') }}" class="card flex items-center justify-between p-4 transition hover:border-[#b67926] hover:shadow-md">
+            <span class="text-sm font-semibold text-[#4a2810] dark:text-[#faeed7]">Kelola Kandidat</span>
+            <span class="text-[#9a5b13] dark:text-[#f4c586]" aria-hidden="true">&rarr;</span>
         </a>
-        <a href="{{ route('admin.site.edit') }}" class="card flex items-center justify-between p-4 transition hover:border-indigo-300 hover:shadow">
-            <span class="text-sm font-semibold text-slate-700">Ubah Tampilan Situs</span>
-            <span class="text-indigo-600" aria-hidden="true">&rarr;</span>
+        <a href="{{ route('admin.site.edit') }}" class="card flex items-center justify-between p-4 transition hover:border-[#b67926] hover:shadow-md">
+            <span class="text-sm font-semibold text-[#4a2810] dark:text-[#faeed7]">Ubah Tampilan Situs</span>
+            <span class="text-[#9a5b13] dark:text-[#f4c586]" aria-hidden="true">&rarr;</span>
         </a>
     </div>
 
@@ -317,9 +317,9 @@
 
             document.querySelectorAll('[data-mode-card]').forEach((card) => {
                 const active = card.dataset.modeCard === mode;
-                card.classList.toggle('border-indigo-500', active);
-                card.classList.toggle('bg-indigo-50/70', active);
-                card.classList.toggle('border-slate-200', !active);
+                card.classList.toggle('border-[#b67926]', active);
+                card.classList.toggle('bg-[#faebd0]/75', active);
+                card.classList.toggle('border-[#c8964e]/45', !active);
             });
 
             if (copySystemBtn) {
@@ -336,7 +336,7 @@
                 const input = row.querySelector('[data-manual-input]');
                 if (input) {
                     input.readOnly = mode === 'system';
-                    input.classList.toggle('bg-slate-50', mode === 'system');
+                    input.classList.toggle('bg-[#faf1e1]/75', mode === 'system');
                     if (mode === 'system' || forceSystemFill) {
                         input.value = String(sysPct);
                     }

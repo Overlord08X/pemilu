@@ -1,4 +1,4 @@
-@php($class = $class ?? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800')
+@php($class = $class ?? 'border-[#c8964e]/60 bg-[#faf1e1] text-[#5c3614] hover:bg-[#f2e2c4] dark:border-[#d7a764]/35 dark:bg-[#2a1508] dark:text-[#eed09d] dark:hover:bg-[#381c0a]')
 
 <button type="button" data-theme-toggle aria-pressed="false" title="Ganti tema terang/gelap"
         class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-sm transition {{ $class }}">

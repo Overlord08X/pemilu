@@ -4,13 +4,13 @@
 
 @section('content')
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-slate-900">Pengaturan Pemilihan</h1>
-        <p class="text-sm text-slate-500">
+        <h1 class="text-xl font-extrabold text-[#2b1608] dark:text-[#fae2a8]">Pengaturan Pemilihan</h1>
+        <p class="text-sm text-[#6e4e35] dark:text-[#c7a87d]">
             Setiap pemilihan punya kandidat, suara, dan status partisipasi sendiri. Hanya satu pemilihan yang aktif pada satu waktu.
         </p>
-        <p class="mt-1.5 text-xs text-slate-500">
+        <p class="mt-1.5 text-xs text-[#6e4e35] dark:text-[#bfa177]">
             Ingin mengubah nama situs, subjudul halaman token, catatan bantuan pemilih, atau logo?
-            <a href="{{ route('admin.site.edit') }}" class="font-semibold text-indigo-600 hover:text-indigo-800">
+            <a href="{{ route('admin.site.edit') }}" class="font-semibold text-[#8c5a26] underline decoration-[#c8964e]/60 underline-offset-4 hover:text-[#4a2810] dark:text-[#f4c586]">
                 Buka Tampilan Situs &rarr;
             </a>
         </p>
@@ -21,8 +21,8 @@
         @method('PUT')
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-900">Pemilihan Saat Ini</h2>
-            <span class="badge {{ $settings->state() === 'open' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+            <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Pemilihan Saat Ini</h2>
+            <span class="badge {{ $settings->state() === 'open' ? 'bg-emerald-100 text-emerald-700' : 'bg-[#faf1e1] text-[#6e4e35] ring-1 ring-[#c8964e]/35 dark:bg-[#2a1508] dark:text-[#d9bd93]' }}">
                 {{ $settings->stateLabel() }}
             </span>
         </div>
@@ -34,7 +34,7 @@
         </div>
 
         <div>
-            <label for="description" class="label">Deskripsi <span class="font-normal text-slate-400">(opsional)</span></label>
+            <label for="description" class="label">Deskripsi <span class="font-normal text-[#8c5a26]/80 dark:text-[#bfa177]">(opsional)</span></label>
             <textarea id="description" name="description" rows="3" maxlength="2000" class="input">{{ old('description', $settings->description) }}</textarea>
         </div>
 
@@ -65,32 +65,32 @@
             </p>
         </div>
 
-        <div class="space-y-3 rounded-lg bg-slate-50 p-4">
+        <div class="space-y-3 rounded-xl border border-[#c8964e]/35 bg-[#faf1e1]/75 p-4 dark:border-[#d7a764]/20 dark:bg-[#29160a]">
             <label class="flex items-start gap-3 text-sm">
                 <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $settings->is_active))
-                       class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                       class="mt-0.5 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
                 <span>
-                    <span class="font-semibold text-slate-800">Aktifkan pemungutan suara</span>
-                    <span class="block text-xs text-slate-500">Menonaktifkan pemilihan lain. Matikan untuk menutup bilik suara secara darurat.</span>
+                    <span class="font-semibold text-[#2b1608] dark:text-[#fae2a8]">Aktifkan pemungutan suara</span>
+                    <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">Menonaktifkan pemilihan lain. Matikan untuk menutup bilik suara secara darurat.</span>
                 </span>
             </label>
 
             <label class="flex items-start gap-3 text-sm">
                 <input type="checkbox" name="show_live_results" value="1" @checked(old('show_live_results', $settings->show_live_results))
-                       class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                       class="mt-0.5 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
                 <span>
-                    <span class="font-semibold text-slate-800">Tampilkan hasil &amp; persentase real-time ke pemilih dan publik (/dashboard)</span>
-                    <span class="block text-xs text-slate-500">Pemilih dan publik dapat memantau jumlah suara &amp; persentase langsung.</span>
+                    <span class="font-semibold text-[#2b1608] dark:text-[#fae2a8]">Tampilkan hasil &amp; persentase real-time ke pemilih dan publik (/dashboard)</span>
+                    <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">Pemilih dan publik dapat memantau jumlah suara &amp; persentase langsung.</span>
                 </span>
             </label>
 
             @if ($settings->ended_early_at !== null)
                 <label class="flex items-start gap-3 text-sm">
                     <input type="checkbox" name="reopen_election" value="1" @checked(old('reopen_election'))
-                           class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                           class="mt-0.5 rounded border-[#c8964e]/70 text-[#9a5b13] accent-[#9a5b13] focus:ring-[#c8964e]">
                     <span>
-                        <span class="font-semibold text-slate-800">Buka kembali pemungutan suara</span>
-                        <span class="block text-xs text-slate-500">
+                        <span class="font-semibold text-[#2b1608] dark:text-[#fae2a8]">Buka kembali pemungutan suara</span>
+                        <span class="block text-xs text-[#6e4e35] dark:text-[#bfa177]">
                             Hapus penanda selesai lebih awal ({{ \App\Support\DualTime::format($settings->ended_early_at) }}) jika ingin melanjutkan pemungutan suara.
                         </span>
                     </span>
@@ -98,7 +98,7 @@
             @endif
         </div>
 
-        <div class="border-t border-slate-100 pt-4">
+        <div class="border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
             <button type="submit" class="btn-primary">Simpan Pengaturan</button>
         </div>
     </form>
@@ -107,8 +107,8 @@
         @csrf
 
         <div>
-            <h2 class="text-base font-bold text-slate-900">Buat Pemilihan Baru</h2>
-            <p class="mt-1 text-sm text-slate-600">
+            <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Buat Pemilihan Baru</h2>
+            <p class="mt-1 text-sm text-[#6e4e35] dark:text-[#c7a87d]">
                 Untuk pemilihan berikutnya (mis. Sekretaris). Pemilihan baru dibuat tidak aktif;
                 tambahkan kandidat, lalu aktifkan dari daftar di bawah.
             </p>
@@ -121,7 +121,7 @@
         </div>
 
         <div>
-            <label for="new_description" class="label">Deskripsi <span class="font-normal text-slate-400">(opsional)</span></label>
+            <label for="new_description" class="label">Deskripsi <span class="font-normal text-[#8c5a26]/80 dark:text-[#bfa177]">(opsional)</span></label>
             <textarea id="new_description" name="description" rows="2" maxlength="2000" class="input">{{ old('description') }}</textarea>
         </div>
 
@@ -150,20 +150,20 @@
             <p class="hint sm:col-span-2 !mt-0" data-tz-preview></p>
         </div>
 
-        <div class="border-t border-slate-100 pt-4">
+        <div class="border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
             <button type="submit" class="btn-secondary">Buat Pemilihan</button>
         </div>
     </form>
 
     <div class="card mt-5 max-w-4xl overflow-hidden">
-        <div class="border-b border-slate-100 p-5">
-            <h2 class="text-base font-bold text-slate-900">Daftar Pemilihan</h2>
-            <p class="mt-1 text-sm text-slate-600">Arsip hasil tetap tersimpan. Kelola status aktif, hentikan sementara, atau akhiri pemilihan dari daftar ini.</p>
+        <div class="border-b border-[#c8964e]/35 p-5 dark:border-[#d7a764]/20">
+            <h2 class="text-base font-bold text-[#2b1608] dark:text-[#fae2a8]">Daftar Pemilihan</h2>
+            <p class="mt-1 text-sm text-[#6e4e35] dark:text-[#c7a87d]">Arsip hasil tetap tersimpan. Kelola status aktif, hentikan sementara, atau akhiri pemilihan dari daftar ini.</p>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200">
-                <thead class="bg-slate-50">
+            <table class="min-w-full divide-y divide-[#c8964e]/35 dark:divide-[#d7a764]/20">
+                <thead class="bg-[#faf1e1] dark:bg-[#29160a]">
                     <tr>
                         <th scope="col" class="table-th">Pemilihan</th>
                         <th scope="col" class="table-th">Status</th>
@@ -172,17 +172,17 @@
                         <th scope="col" class="table-th text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
+                <tbody class="divide-y divide-[#c8964e]/20 bg-[#fffdf9] dark:divide-[#d7a764]/15 dark:bg-[#1f1007]">
                     @foreach ($elections as $election)
                         <tr>
                             <td class="table-td">
-                                <p class="font-semibold text-slate-900">{{ $election->election_title }}</p>
-                                <p class="text-xs text-slate-500">
+                                <p class="font-semibold text-[#2b1608] dark:text-[#faeed7]">{{ $election->election_title }}</p>
+                                <p class="text-xs text-[#6e4e35] dark:text-[#bfa177]">
                                     {{ \App\Support\DualTime::range($election->start_time, $election->end_time, 'd M Y') }}
                                 </p>
                             </td>
                             <td class="table-td">
-                                <span class="badge {{ $election->state() === 'open' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                                <span class="badge {{ $election->state() === 'open' ? 'bg-emerald-100 text-emerald-700' : 'bg-[#faf1e1] text-[#6e4e35] ring-1 ring-[#c8964e]/35 dark:bg-[#2a1508] dark:text-[#d9bd93]' }}">
                                     {{ $election->stateLabel() }}
                                 </span>
                             </td>
@@ -193,7 +193,7 @@
                                     <a href="{{ route('admin.candidates.index', ['election_id' => $election->id]) }}"
                                        class="btn-secondary btn-sm">Kandidat</a>
                                     @if ($election->is_active)
-                                        <span class="badge bg-indigo-100 text-indigo-700">Aktif</span>
+                                        <span class="badge bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8]">Aktif</span>
                                         @if ($election->state() !== 'ended')
                                             <form method="POST" action="{{ route('superadmin.elections.end', $election) }}"
                                                   data-confirm="Akhiri pemilihan {{ $election->election_title }} sekarang? Status akan langsung menjadi Selesai sehingga pemilih tidak bisa lagi memilih dan konfirmasi persentase hasil di Dasbor langsung dibuka.">
@@ -236,8 +236,8 @@
     </div>
 
     <div class="card mt-5 max-w-2xl border-rose-200 p-5">
-        <h2 class="text-base font-bold text-rose-700">Atur Ulang Data Pemilihan Ini</h2>
-        <p class="mt-1 text-sm text-slate-600">
+        <h2 class="text-base font-bold text-rose-700 dark:text-rose-400">Atur Ulang Data Pemilihan Ini</h2>
+        <p class="mt-1 text-sm text-[#6e4e35] dark:text-[#dfcaa6]">
             Tindakan ini menghapus <span class="font-semibold">seluruh suara pada pemilihan
             &ldquo;{{ $settings->election_title }}&rdquo;</span> dan mereset status pemilihnya menjadi belum memilih.
             Pemilihan lain, kandidat, dan akun tidak tersentuh. Tindakan tidak dapat dibatalkan.

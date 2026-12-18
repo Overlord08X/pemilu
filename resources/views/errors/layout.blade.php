@@ -4,27 +4,27 @@
         in_array($statusCode, [401, 403], true) => 'rose',
         in_array($statusCode, [405, 413, 419, 429], true) => 'amber',
         $statusCode >= 500 => 'rose',
-        default => 'indigo',
+        default => 'gold',
     };
 
     $toneStyles = match ($tone) {
         'rose' => [
-            'accent' => 'from-rose-500 via-pink-500 to-indigo-500',
-            'badge' => 'bg-rose-100 text-rose-700 ring-1 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30',
-            'iconWrap' => 'bg-rose-50 text-rose-600 ring-8 ring-rose-50/70 dark:bg-rose-500/15 dark:text-rose-400 dark:ring-rose-500/10',
-            'bar' => 'bg-rose-500',
+            'accent' => 'from-rose-600 via-[#b97a26] to-[#d7a764]',
+            'badge' => 'bg-rose-100 text-rose-800 ring-1 ring-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30',
+            'iconWrap' => 'bg-rose-50 text-rose-700 ring-8 ring-rose-50/70 dark:bg-rose-500/15 dark:text-rose-400 dark:ring-rose-500/10',
+            'bar' => 'bg-rose-600',
         ],
         'amber' => [
-            'accent' => 'from-amber-400 via-orange-500 to-indigo-500',
-            'badge' => 'bg-amber-100 text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
-            'iconWrap' => 'bg-amber-50 text-amber-600 ring-8 ring-amber-50/70 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-amber-500/10',
-            'bar' => 'bg-amber-500',
+            'accent' => 'from-[#8c5a26] via-[#d7a764] to-[#f4c586]',
+            'badge' => 'bg-amber-100 text-amber-900 ring-1 ring-[#c8964e]/45 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30',
+            'iconWrap' => 'bg-[#faf1e1] text-[#9a5b13] ring-8 ring-[#faf1e1]/70 dark:bg-[#d7a764]/15 dark:text-[#f4c586] dark:ring-[#d7a764]/10',
+            'bar' => 'bg-[#c78d42]',
         ],
         default => [
-            'accent' => 'from-indigo-500 via-violet-500 to-emerald-500',
-            'badge' => 'bg-indigo-100 text-indigo-700 ring-1 ring-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-500/30',
-            'iconWrap' => 'bg-indigo-50 text-indigo-600 ring-8 ring-indigo-50/70 dark:bg-indigo-500/15 dark:text-indigo-400 dark:ring-indigo-500/10',
-            'bar' => 'bg-indigo-600',
+            'accent' => 'from-[#6e3d16] via-[#b97a26] to-[#f4c586]',
+            'badge' => 'bg-[#351c0a]/10 text-[#6e3d16] ring-1 ring-[#c8964e]/45 dark:bg-[#d7a764]/20 dark:text-[#fae2a8] dark:ring-[#d7a764]/35',
+            'iconWrap' => 'bg-[#faf1e1] text-[#8c5a26] ring-8 ring-[#faf1e1]/70 dark:bg-[#d7a764]/15 dark:text-[#f4c586] dark:ring-[#d7a764]/10',
+            'bar' => 'bg-[#9a5b13]',
         ],
     };
 
@@ -62,7 +62,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#4338ca">
+    <meta name="theme-color" content="#381c0a">
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <title>{{ $title ?? 'Halaman Tidak Tersedia' }} &middot; {{ $siteName }}</title>
@@ -71,37 +71,35 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @else
         <style>
-            body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
-            .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.75rem 1rem;border-radius:.75rem;background:#4f46e5;color:#fff;font-weight:600;text-decoration:none}
-            .btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.75rem 1rem;border-radius:.75rem;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:600;text-decoration:none}
+            body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:linear-gradient(160deg,#fdfaf4,#f0dfc4);color:#2b1608}
+            .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.75rem 1rem;border-radius:.75rem;background:linear-gradient(135deg,#6e3d16,#9a5b13);color:#fff;font-weight:600;text-decoration:none}
+            .btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.75rem 1rem;border-radius:.75rem;border:1px solid rgba(200,150,78,.6);background:#faf1e1;color:#4a2810;font-weight:600;text-decoration:none}
         </style>
     @endif
 </head>
-<body class="min-h-full bg-slate-100 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
-<div class="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10">
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-        <div class="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-400/30 blur-3xl dark:bg-indigo-600/35"></div>
-        <div class="absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-emerald-300/30 blur-3xl dark:bg-emerald-500/20"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.18),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(49,46,129,0.55),transparent_60%)]"></div>
-    </div>
+<body class="min-h-full bg-[#281305] text-[#2b1608] antialiased dark:text-[#f4e4c7]">
+<div class="{{ $hasViteBuild ? 'batik-shell' : '' }} relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip">
+    @if ($hasViteBuild)
+        @include('partials.batik-frame', ['uid' => 'err'])
+    @endif
 
-    <div class="absolute right-4 top-4 z-10">
+    <div class="absolute z-30" style="top: calc(var(--frame-top, 0px) + 12px); right: calc(var(--frame-side, 0px) + 12px);">
         @include('partials.theme-toggle')
     </div>
 
-    <main class="relative w-full max-w-md">
-        <div class="mb-6 text-center">
+    <main class="{{ $hasViteBuild ? 'batik-content' : 'px-4 py-10' }} relative z-30 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center">
+        <div class="mb-5 w-full text-center">
             <a href="{{ $homeUrl }}" class="inline-block rounded-full focus-visible:outline-none">
                 <img src="{{ $logoUrl }}"
                      alt="Logo {{ $siteName }}"
                      onerror="this.onerror=null;this.src='{{ asset('favicon.png') }}';"
-                     class="mx-auto mb-3 h-16 w-16 rounded-full bg-white object-contain shadow-lg shadow-indigo-600/15 ring-1 ring-slate-900/10 dark:shadow-black/40 dark:ring-white/20">
+                     class="mx-auto mb-3 h-16 w-16 rounded-full bg-white object-contain p-1 shadow-[0_8px_24px_rgba(53,28,10,0.16)] ring-2 ring-[#c8964e]/75 dark:shadow-black/50 dark:ring-[#d7a764]/60">
             </a>
-            <p class="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">{{ $siteName }}</p>
-            <p class="mt-0.5 text-xs text-slate-500 dark:text-indigo-200/80">{{ $subtitle ?? 'Pemilihan daring yang aman dan rahasia.' }}</p>
+            <p class="text-sm font-extrabold tracking-tight text-[#2b1608] dark:text-[#fae2a8] sm:text-base">{{ $siteName }}</p>
+            <p class="mt-0.5 text-xs text-[#6e4e35] dark:text-[#d9bd93]">{{ $subtitle ?? 'Pemilihan daring yang aman dan rahasia.' }}</p>
         </div>
 
-        <section class="relative overflow-hidden rounded-3xl bg-white shadow-2xl shadow-slate-900/10 ring-1 ring-slate-900/5 dark:bg-slate-900 dark:shadow-black/50 dark:ring-white/10">
+        <section class="relative w-full overflow-hidden rounded-3xl border border-[#c8964e]/55 bg-[#fffdf9]/95 shadow-[0_20px_55px_rgba(53,28,10,0.12)] dark:border-[#d7a764]/30 dark:bg-[#1f1007]/95 dark:shadow-black/50">
             <div class="h-1.5 w-full bg-gradient-to-r {{ $toneStyles['accent'] }}"></div>
 
             <div class="p-6 text-center sm:p-8">
@@ -155,34 +153,34 @@
                     </span>
                 </div>
 
-                <h1 class="mt-3.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+                <h1 class="mt-3.5 text-xl font-extrabold tracking-tight text-[#2b1608] dark:text-[#fae2a8] sm:text-2xl">
                     {{ $title ?? 'Terjadi Kendala' }}
                 </h1>
 
-                <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <p class="mt-2.5 text-sm leading-relaxed text-[#4a2810] dark:text-[#eedbc0]">
                     {{ $message ?? 'Permintaan tidak dapat diproses saat ini.' }}
                 </p>
 
                 @if (! empty($hint))
-                    <p class="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    <p class="mt-2 text-xs leading-relaxed text-[#6e4e35] dark:text-[#bfa177]">
                         {{ $hint }}
                     </p>
                 @endif
 
-                <div class="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-3.5 text-left dark:border-slate-800 dark:bg-slate-800/60" data-redirect-box>
+                <div class="mt-5 rounded-2xl border border-[#c8964e]/40 bg-[#faf1e1]/80 p-3.5 text-left dark:border-[#d7a764]/25 dark:bg-[#29160a]" data-redirect-box>
                     <div class="flex items-center justify-between gap-3 text-xs">
-                        <span class="text-slate-600 dark:text-slate-300" data-redirect-active>
-                            Mengalihkan ke halaman utama dalam <strong class="font-bold tabular-nums text-slate-900 dark:text-white" data-countdown>{{ $redirectSeconds }}</strong> detik&hellip;
+                        <span class="text-[#6e4e35] dark:text-[#dfcaa6]" data-redirect-active>
+                            Mengalihkan ke halaman utama dalam <strong class="font-bold tabular-nums text-[#2b1608] dark:text-[#fae2a8]" data-countdown>{{ $redirectSeconds }}</strong> detik&hellip;
                         </span>
-                        <span class="hidden text-slate-500 dark:text-slate-400" data-redirect-paused>
+                        <span class="hidden text-[#6e4e35] dark:text-[#bfa177]" data-redirect-paused>
                             Pengalihan otomatis dijeda.
                         </span>
                         <button type="button" data-toggle-redirect
-                                class="shrink-0 font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300">
+                                class="shrink-0 font-semibold text-[#8c5a26] hover:text-[#4a2810] dark:text-[#f4c586] dark:hover:text-[#fae2a8]">
                             Batalkan
                         </button>
                     </div>
-                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#eadbc3] dark:bg-[#3a1f0d]">
                         <div class="h-full rounded-full transition-[width] duration-1000 ease-linear {{ $toneStyles['bar'] }}"
                              style="width: 100%;" data-progress-bar></div>
                     </div>
@@ -215,7 +213,7 @@
             </div>
         </section>
 
-        <p class="mt-6 text-center text-xs text-slate-400 dark:text-indigo-200/70">
+        <p class="mt-5 text-center text-xs font-medium text-[#7b5839] dark:text-[#bfa177]">
             &copy; {{ now()->year }} {{ $siteName }}
         </p>
     </main>

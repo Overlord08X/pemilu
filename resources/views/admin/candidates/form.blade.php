@@ -6,11 +6,11 @@
     @php($editing = $candidate->exists)
 
     <div class="mb-5">
-        <h1 class="text-xl font-bold text-slate-900">{{ $editing ? 'Ubah Kandidat' : 'Tambah Kandidat' }}</h1>
-        <p class="text-sm text-slate-500">
-            Pemilihan: <span class="font-semibold text-slate-700">{{ $election->election_title }}</span>
+        <h1 class="text-xl font-extrabold text-[#2b1608] dark:text-[#fae2a8]">{{ $editing ? 'Ubah Kandidat' : 'Tambah Kandidat' }}</h1>
+        <p class="text-sm text-[#6e4e35] dark:text-[#c7a87d]">
+            Pemilihan: <span class="font-semibold text-[#4a2810] dark:text-[#faeed7]">{{ $election->election_title }}</span>
             @unless ($election->is_active)
-                <span class="ml-1 badge bg-amber-100 text-amber-700">Belum aktif</span>
+                <span class="ml-1 badge bg-amber-100 text-amber-800">Belum aktif</span>
             @endunless
         </p>
     </div>
@@ -47,20 +47,20 @@
         <div>
             <label for="mission" class="label">Misi</label>
             <textarea id="mission" name="mission" rows="5" required maxlength="5000" class="input">{{ old('mission', $candidate->mission) }}</textarea>
-            <p class="mt-1 text-xs text-slate-500">Tuliskan satu poin misi per baris.</p>
+            <p class="mt-1 text-xs text-[#6e4e35] dark:text-[#bfa177]">Tuliskan satu poin misi per baris.</p>
         </div>
 
         <div>
-            <label for="photo" class="label">Foto <span class="font-normal text-slate-400">(JPG, PNG, WEBP &mdash; maks. 2 MB)</span></label>
+            <label for="photo" class="label">Foto <span class="font-normal text-[#8c5a26]/80 dark:text-[#bfa177]">(JPG, PNG, WEBP &mdash; maks. 2 MB)</span></label>
             <input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"
-                   class="input file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                   class="input file:mr-3 file:rounded-lg file:border-0 file:bg-[#faf1e1] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#8c5a26] hover:file:bg-[#f2e2c4] dark:file:bg-[#2a1508] dark:file:text-[#f4c586]">
             @if ($candidate->photoUrl())
                 <img src="{{ $candidate->photoUrl() }}" alt="{{ $candidate->name }}"
-                     class="mt-3 h-24 w-24 rounded-lg object-cover object-[50%_25%]">
+                     class="mt-3 h-24 w-24 rounded-lg object-cover object-[50%_25%] ring-1 ring-[#c8964e]/40">
             @endif
         </div>
 
-        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        <div class="flex flex-wrap gap-2 border-t border-[#c8964e]/35 pt-4 dark:border-[#d7a764]/20">
             <button type="submit" class="btn-primary">{{ $editing ? 'Simpan Perubahan' : 'Tambah Kandidat' }}</button>
             <a href="{{ route('admin.candidates.index', ['election_id' => $election->id]) }}" class="btn-secondary">Batal</a>
         </div>
