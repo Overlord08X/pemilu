@@ -18,7 +18,7 @@
 <div class="batik-shell relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip">
     @include('partials.batik-frame', ['uid' => 'guest'])
 
-    <div class="absolute z-30" style="top: calc(var(--frame-top) + 12px); right: calc(var(--frame-side) + 12px);">
+    <div class="absolute z-40" style="top: calc(var(--frame-top) + 12px); right: calc(var(--frame-side) + 12px);">
         @include('partials.theme-toggle')
     </div>
 

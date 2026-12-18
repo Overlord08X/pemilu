@@ -83,7 +83,7 @@
         @include('partials.batik-frame', ['uid' => 'err'])
     @endif
 
-    <div class="absolute z-30" style="top: calc(var(--frame-top, 0px) + 12px); right: calc(var(--frame-side, 0px) + 12px);">
+    <div class="absolute z-40" style="top: calc(var(--frame-top, 0px) + 12px); right: calc(var(--frame-side, 0px) + 12px);">
         @include('partials.theme-toggle')
     </div>
 
