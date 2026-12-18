@@ -54,7 +54,7 @@
         </div>
 
         <p class="mt-4 border-t border-[#c8964e]/35 pt-4 text-xs leading-relaxed text-[#6e4e35] dark:border-[#d7a764]/20 dark:text-[#c7a87d]">
-            Suara masuk: {{ number_format($summary['voted_voters'], 0, ',', '.') }} dari {{ number_format($summary['total_voters'], 0, ',', '.') }} pemilih@if ($confirmed && $summary['participation'] !== null) ({{ $summary['participation'] }}%)@endif.
+            Suara masuk: {{ number_format($summary['voted_voters'], 0, ',', '.') }} dari {{ number_format($summary['total_voters'], 0, ',', '.') }} pemilih{{ ($confirmed && $summary['participation'] !== null) ? ' (' . $summary['participation'] . '%)' : '' }}.
             @if ($confirmed)
                 Persentase resmi telah dikonfirmasi panitia.
             @else
