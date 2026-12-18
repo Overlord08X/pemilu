@@ -119,59 +119,117 @@
         @apply bg-emerald-50/70 dark:bg-emerald-500/10;
     }
 
-    /* Layar hasil publik: tema batik coklat-emas mengikuti bingkai resmi */
-    .batik-canvas {
+    /* Layar hasil publik: bingkai penuh layar tema batik coklat-emas resolusi tinggi */
+    .batik-shell {
+        --frame-side: 10px;
+        --frame-top: 56px;
+        --frame-bot: 40px;
         background:
-            radial-gradient(ellipse at top center, rgba(244, 197, 134, 0.22), transparent 55%),
-            linear-gradient(160deg, #fdfaf4 0%, #f8efe0 58%, #f1e1c8 100%);
+            radial-gradient(ellipse at top center, rgba(244, 197, 134, 0.24), transparent 58%),
+            radial-gradient(ellipse at bottom center, rgba(215, 167, 100, 0.16), transparent 60%),
+            linear-gradient(160deg, #fdfaf4 0%, #f8efe0 55%, #f0dfc4 100%);
     }
 
-    .batik-frame-overlay {
-        display: none;
+    @media (min-width: 640px) {
+        .batik-shell {
+            --u: clamp(42px, 5.2vw, 56px);
+            --frame-side: calc(var(--u) * 1.022);
+            --frame-top: calc(var(--u) * 0.846);
+            --frame-bot: calc(var(--u) * 0.791);
+        }
     }
 
-    .batik-mobile-banner {
-        display: block;
+    @media (min-width: 1024px) {
+        .batik-shell {
+            --u: clamp(54px, min(5.2vw, 8.2dvh), 92px);
+        }
     }
 
-    .batik-stage-inner {
-        padding: 1.25rem;
+    .batik-espresso-top {
+        background-color: #381c0a;
+        background-image:
+            radial-gradient(ellipse at 50% 42%, rgba(128, 72, 24, 0.28), transparent 58%),
+            linear-gradient(180deg, #3a1d0a 0%, #371b09 100%);
     }
 
-    @media (min-width: 1024px) and (min-height: 580px) {
-        .batik-stage {
-            width: min(100%, calc((100dvh - 2.5rem) * 1.75), 1260px);
-            aspect-ratio: 7 / 4;
+    .batik-espresso-bottom {
+        background-color: #2f1808;
+        background-image: linear-gradient(180deg, #2d1607 0%, #331908 100%);
+    }
+
+    .batik-espresso-left {
+        background-color: #281305;
+        background-image: linear-gradient(90deg, #261205 0%, #2a1406 100%);
+    }
+
+    .batik-espresso-right {
+        background-color: #361b09;
+        background-image: linear-gradient(90deg, #341908 0%, #44230b 100%);
+    }
+
+    .batik-bevel-top {
+        height: max(3px, calc(var(--u, 44px) * 0.088));
+        background: linear-gradient(180deg, #421e04 0%, #fce0a2 30%, #ecb864 68%, #8a5718 100%);
+    }
+
+    .batik-bevel-bottom {
+        height: max(3px, calc(var(--u, 44px) * 0.088));
+        background: linear-gradient(180deg, #824f16 0%, #d49642 38%, #eab868 72%, #3a1502 100%);
+    }
+
+    .batik-bevel-left {
+        width: max(3px, calc(var(--u, 114px) * 0.088));
+        background: linear-gradient(90deg, #421e04 0%, #e5b262 36%, #f8d892 68%, #7d4c16 100%);
+    }
+
+    .batik-bevel-right {
+        width: max(3px, calc(var(--u, 114px) * 0.088));
+        background: linear-gradient(90deg, #7d4c16 0%, #f8d892 32%, #e5b262 64%, #421e04 100%);
+    }
+
+    @media (max-width: 639px) {
+        .batik-bevel-left,
+        .batik-bevel-right {
+            width: 3px;
         }
 
-        .batik-frame-overlay {
-            display: block;
+        .batik-bevel-top,
+        .batik-bevel-bottom {
+            height: 3px;
         }
+    }
 
-        .batik-mobile-banner {
-            display: none;
-        }
+    .batik-gold-hairline-h {
+        background: linear-gradient(90deg, rgba(164, 116, 56, 0.45), #dfad61 24%, #fae2a8 50%, #dfad61 76%, rgba(164, 116, 56, 0.45));
+    }
 
-        .batik-stage-inner {
-            height: 100%;
-            padding: 11.4% 8.8% 11.2% 8.8%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
+    .batik-gold-hairline-v {
+        background: linear-gradient(180deg, rgba(215, 167, 100, 0.9) 0%, #f5cf87 50%, rgba(215, 167, 100, 0.9) 100%);
+    }
+
+    .batik-tagline {
+        font-family: 'Georgia', 'Times New Roman', ui-serif, serif;
+        color: #eed09d;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .batik-content {
+        padding-top: calc(var(--frame-top) + clamp(0.65rem, 1.4dvh, 1.5rem));
+        padding-bottom: calc(var(--frame-bot) + clamp(0.65rem, 1.4dvh, 1.5rem));
+        padding-left: calc(var(--frame-side) + clamp(0.75rem, 2vw, 2.25rem));
+        padding-right: calc(var(--frame-side) + clamp(0.75rem, 2vw, 2.25rem));
     }
 
     .result-row {
-        @apply rounded-2xl border border-[#d7a764]/45 bg-[#fffdf8]/95 p-3.5 shadow-[0_6px_22px_rgba(53,28,10,0.06)] transition-all duration-500 sm:p-4 lg:px-4 lg:py-3;
+        @apply flex flex-col justify-center gap-3 rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-4 shadow-[0_8px_28px_rgba(53,28,10,0.07)] transition-all duration-500 sm:gap-4 sm:p-5;
     }
 
     .result-row[data-leading="true"] {
-        @apply border-[#b67926] bg-gradient-to-r from-[#fffcf4] to-[#fbeed3] ring-1 ring-[#d7a764]/55 shadow-[0_10px_28px_rgba(140,90,38,0.12)];
+        @apply border-[#b67926] bg-gradient-to-br from-[#fffdf7] via-[#fffaf0] to-[#faebd0] ring-2 ring-[#d7a764]/60 shadow-[0_14px_34px_rgba(140,90,38,0.14)];
     }
 
     .result-bar {
-        @apply h-2.5 w-full overflow-hidden rounded-full bg-[#eadbc3];
+        @apply h-3 w-full overflow-hidden rounded-full bg-[#eadbc3] sm:h-3.5;
     }
 
     .result-bar > span {
@@ -182,6 +240,7 @@
     .result-row[data-leading="true"] .result-bar > span {
         background: linear-gradient(90deg, #915315 0%, #cf8f2e 55%, #f4c578 100%);
     }
+
 }
 
 /*
@@ -318,5 +377,46 @@
 
     .dark .to-slate-100 {
         --tw-gradient-to: theme('colors.slate.950') var(--tw-gradient-to-position);
+    }
+}
+
+/* Layar proyektor Full HD / tinggi >= 840px diperbesar optimal; 720p tetap pas 1 layar tanpa scroll */
+@media (min-width: 1280px) and (min-height: 840px) {
+    .batik-shell .batik-kpi-card {
+        padding: 1.5rem 1.75rem;
+    }
+
+    .batik-shell .batik-kpi-value {
+        font-size: 3.25rem;
+        line-height: 1.05;
+    }
+
+    .batik-shell .batik-candidate-photo {
+        width: 9.75rem;
+        height: 12rem;
+    }
+
+    .batik-shell .batik-candidate-name {
+        font-size: 1.875rem;
+        line-height: 1.2;
+    }
+
+    .batik-shell .batik-vote-value {
+        font-size: 3.75rem;
+        line-height: 1;
+    }
+
+    .batik-shell .batik-pct-value {
+        font-size: 2.5rem;
+        line-height: 1;
+    }
+
+    .batik-shell .result-row {
+        gap: 1.5rem;
+        padding: 2.25rem 2.5rem;
+    }
+
+    .batik-shell .result-bar {
+        height: 1.1rem;
     }
 }
