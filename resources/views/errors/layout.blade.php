@@ -87,8 +87,9 @@
         @include('partials.theme-toggle')
     </div>
 
-    <main class="{{ $hasViteBuild ? 'batik-content' : 'px-4 py-10' }} relative z-30 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center">
-        <div class="mb-5 w-full text-center">
+    <main class="{{ $hasViteBuild ? 'batik-content' : 'px-4 py-10' }} relative z-30 flex w-full flex-1 flex-col items-center justify-center">
+        <div class="w-full max-w-md">
+            <div class="mb-5 w-full text-center">
             <a href="{{ $homeUrl }}" class="inline-block rounded-full focus-visible:outline-none">
                 <img src="{{ $logoUrl }}"
                      alt="Logo {{ $siteName }}"
@@ -213,9 +214,10 @@
             </div>
         </section>
 
-        <p class="mt-5 text-center text-xs font-medium text-[#7b5839] dark:text-[#bfa177]">
-            &copy; {{ now()->year }} {{ $siteName }}
-        </p>
+            <p class="mt-5 text-center text-xs font-medium text-[#7b5839] dark:text-[#bfa177]">
+                &copy; {{ now()->year }} {{ $siteName }}
+            </p>
+        </div>
     </main>
 </div>
 
