@@ -32,7 +32,7 @@ www.{$APP_DOMAIN} {
         header_up X-Real-IP {client_ip}
         transport http {
             keepalive 2m
-            keepalive_idle_conns 256
+            keepalive_idle_conns 512
         }
     }
 

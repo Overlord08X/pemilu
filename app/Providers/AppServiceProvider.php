@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
 
             return [
                 Limit::perMinute(10)->by($key),
-                Limit::perMinute(1000)->by((string) $request->ip()),
+                Limit::perMinute(2500)->by((string) $request->ip()),
             ];
         });
     }
