@@ -24,6 +24,40 @@
     $topVotes = $published ? (int) $summary['candidates']->max('votes') : 0;
     $confirmed = $published && (bool) ($summary['confirmed'] ?? false);
     $candidateCount = $published ? $summary['candidates']->count() : 0;
+
+    $formatCountdown = static function (int $seconds): string {
+        $seconds = max(0, $seconds);
+        $days = intdiv($seconds, 86400);
+        $hms = sprintf('%02d:%02d:%02d', intdiv($seconds % 86400, 3600), intdiv($seconds % 3600, 60), $seconds % 60);
+
+        return $days > 0 ? "{$days} hr {$hms}" : $hms;
+    };
+
+    $initialUrgent = false;
+    if ($state === 'open') {
+        $remainingSeconds = max(0, (int) floor(($timing['end_at_ms'] - $timing['server_now_ms']) / 1000));
+        $initialCountdownLabel = 'Sisa Waktu Vote';
+        $initialCountdownValue = $formatCountdown($remainingSeconds);
+        $initialCountdownNote = 'Ditutup ' . $timing['end_label'];
+        $initialUrgent = $remainingSeconds <= 300;
+    } elseif ($state === 'not_started') {
+        $remainingSeconds = max(0, (int) floor(($timing['start_at_ms'] - $timing['server_now_ms']) / 1000));
+        $initialCountdownLabel = 'Mulai Vote Dalam';
+        $initialCountdownValue = $formatCountdown($remainingSeconds);
+        $initialCountdownNote = 'Dibuka ' . $timing['start_label'];
+    } elseif ($state === 'ended') {
+        $initialCountdownLabel = 'Waktu Vote';
+        $initialCountdownValue = '00:00:00';
+        $initialCountdownNote = match ($timing['end_reason'] ?? 'expired') {
+            'early' => 'Dihentikan oleh panitia',
+            'all_voted' => 'Seluruh pemilih telah memilih',
+            default => 'Ditutup ' . $timing['end_label'],
+        };
+    } else {
+        $initialCountdownLabel = 'Status Voting';
+        $initialCountdownValue = 'Ditutup';
+        $initialCountdownNote = 'Pemilihan tidak aktif';
+    }
 @endphp
 
 <div class="batik-shell relative flex min-h-dvh w-full flex-col justify-between overflow-x-clip">
@@ -71,9 +105,17 @@
                     Panitia belum mengaktifkan publikasi hasil. Halaman ini memuat ulang otomatis
                     begitu hasil dipublikasikan.
                 </p>
+                <div class="mx-auto mt-6 inline-block rounded-2xl border border-[#c8964e]/50 bg-[#faf1e1] px-6 py-4 shadow-sm">
+                    <p data-countdown-label class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">{{ $initialCountdownLabel }}</p>
+                    <p data-countdown-value
+                       class="mt-1 text-3xl font-extrabold tabular-nums tracking-tight sm:text-4xl {{ $initialUrgent ? 'text-[#991b1b]' : 'text-[#2b1608]' }}">
+                        {{ $initialCountdownValue }}
+                    </p>
+                    <p data-countdown-note class="mt-1 text-xs font-medium text-[#6e4e35] sm:text-sm">{{ $initialCountdownNote }}</p>
+                </div>
             </div>
         @else
-            <section class="grid gap-3 {{ $confirmed ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }} sm:gap-4" aria-label="Ringkasan pemilihan">
+            <section class="grid grid-cols-2 gap-3 {{ $confirmed ? 'lg:grid-cols-4' : 'sm:grid-cols-3' }} sm:gap-4" aria-label="Ringkasan pemilihan">
                 <div class="batik-kpi-card rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-3.5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] sm:p-4 lg:px-5 lg:py-4">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">Suara Masuk</p>
                     <p data-total-votes class="batik-kpi-value mt-1 text-3xl font-extrabold tabular-nums tracking-tight text-[#2b1608] sm:text-4xl">
@@ -102,6 +144,15 @@
                         {{ number_format($summary['total_voters'], 0, ',', '.') }}
                     </p>
                     <p class="mt-1 text-xs font-medium text-[#6e4e35] sm:text-sm">terdaftar dalam daftar pemilih</p>
+                </div>
+
+                <div class="batik-kpi-card {{ $confirmed ? '' : 'col-span-2 sm:col-span-1' }} rounded-2xl border border-[#c8964e]/50 bg-[#fffdf9]/95 p-3.5 shadow-[0_8px_24px_rgba(53,28,10,0.06)] sm:p-4 lg:px-5 lg:py-4">
+                    <p data-countdown-label class="text-[11px] font-bold uppercase tracking-wider text-[#8c5a26] sm:text-xs">{{ $initialCountdownLabel }}</p>
+                    <p data-countdown-value
+                       class="batik-kpi-value mt-1 text-3xl font-extrabold tabular-nums tracking-tight sm:text-4xl {{ $initialUrgent ? 'text-[#991b1b]' : 'text-[#2b1608]' }}">
+                        {{ $initialCountdownValue }}
+                    </p>
+                    <p data-countdown-note class="mt-1 text-xs font-medium text-[#6e4e35] sm:text-sm">{{ $initialCountdownNote }}</p>
                 </div>
             </section>
 
@@ -194,9 +245,86 @@
     }
     const initiallyPublished = @json($published);
     const initiallyConfirmed = @json($confirmed);
+    let timing = @json($timing);
+    let clockOffsetMs = timing.server_now_ms - Date.now();
+    let lastBoundarySyncedState = null;
+
     const numberFormat = new Intl.NumberFormat('id-ID');
     const stateLabels = @json($stateLabels);
     const liveStatus = document.querySelector('[data-live-status]');
+    const countdownLabelEl = document.querySelector('[data-countdown-label]');
+    const countdownValueEl = document.querySelector('[data-countdown-value]');
+    const countdownNoteEl = document.querySelector('[data-countdown-note]');
+
+    function formatRemaining(seconds) {
+        const safe = Math.max(0, Math.floor(seconds));
+        const days = Math.floor(safe / 86400);
+        const hours = String(Math.floor((safe % 86400) / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((safe % 3600) / 60)).padStart(2, '0');
+        const secs = String(safe % 60).padStart(2, '0');
+        const hms = `${hours}:${mins}:${secs}`;
+
+        return days > 0 ? `${days} hr ${hms}` : hms;
+    }
+
+    function setCountdownUrgent(isUrgent) {
+        if (!countdownValueEl) return;
+        countdownValueEl.classList.toggle('text-[#991b1b]', isUrgent);
+        countdownValueEl.classList.toggle('text-[#2b1608]', !isUrgent);
+    }
+
+    function renderCountdown() {
+        if (!countdownLabelEl || !countdownValueEl || !countdownNoteEl || !timing) return;
+
+        const nowMs = Date.now() + clockOffsetMs;
+
+        if (timing.state === 'open') {
+            const remainingSec = Math.max(0, Math.floor((timing.end_at_ms - nowMs) / 1000));
+            countdownLabelEl.textContent = 'Sisa Waktu Vote';
+            countdownValueEl.textContent = formatRemaining(remainingSec);
+            countdownNoteEl.textContent = `Ditutup ${timing.end_label}`;
+            setCountdownUrgent(remainingSec <= 300);
+
+            if (remainingSec === 0 && lastBoundarySyncedState !== 'open') {
+                lastBoundarySyncedState = 'open';
+                window.setTimeout(refreshResults, 1200);
+            }
+            return;
+        }
+
+        if (timing.state === 'not_started') {
+            const remainingSec = Math.max(0, Math.floor((timing.start_at_ms - nowMs) / 1000));
+            countdownLabelEl.textContent = 'Mulai Vote Dalam';
+            countdownValueEl.textContent = formatRemaining(remainingSec);
+            countdownNoteEl.textContent = `Dibuka ${timing.start_label}`;
+            setCountdownUrgent(false);
+
+            if (remainingSec === 0 && lastBoundarySyncedState !== 'not_started') {
+                lastBoundarySyncedState = 'not_started';
+                window.setTimeout(refreshResults, 1200);
+            }
+            return;
+        }
+
+        setCountdownUrgent(false);
+
+        if (timing.state === 'ended') {
+            countdownLabelEl.textContent = 'Waktu Vote';
+            countdownValueEl.textContent = '00:00:00';
+            if (timing.end_reason === 'early') {
+                countdownNoteEl.textContent = 'Dihentikan oleh panitia';
+            } else if (timing.end_reason === 'all_voted') {
+                countdownNoteEl.textContent = 'Seluruh pemilih telah memilih';
+            } else {
+                countdownNoteEl.textContent = `Ditutup ${timing.end_label}`;
+            }
+            return;
+        }
+
+        countdownLabelEl.textContent = 'Status Voting';
+        countdownValueEl.textContent = 'Ditutup';
+        countdownNoteEl.textContent = 'Pemilihan tidak aktif';
+    }
 
     function applyResults(summary) {
         const totalVotesEl = document.querySelector('[data-total-votes]');
@@ -235,8 +363,6 @@
     }
 
     async function refreshResults() {
-        if (document.hidden) return;
-
         try {
             const response = await fetch(statsUrl, {
                 headers: { Accept: 'application/json' },
@@ -252,20 +378,34 @@
                 return;
             }
 
-            if (!data.published || !data.summary) return;
-
-            applyResults(data.summary);
-            document.querySelector('[data-updated]').textContent = data.updated_at;
-            liveStatus.textContent = `Hasil diperbarui ${data.updated_at}`;
+            if (data.timing) {
+                if (data.timing.state !== timing?.state) {
+                    lastBoundarySyncedState = null;
+                }
+                timing = data.timing;
+                clockOffsetMs = timing.server_now_ms - Date.now();
+                renderCountdown();
+            }
 
             const badge = document.querySelector('[data-state-badge]');
             if (badge && stateLabels[data.state]) badge.textContent = stateLabels[data.state];
+
+            if (!data.published || !data.summary) return;
+
+            applyResults(data.summary);
+            const updatedEl = document.querySelector('[data-updated]');
+            if (updatedEl) updatedEl.textContent = data.updated_at;
+            if (liveStatus) liveStatus.textContent = `Hasil diperbarui ${data.updated_at}`;
         } catch (error) {
             // Abaikan kegagalan sementara; percobaan berikutnya otomatis.
         }
     }
 
-    window.setInterval(refreshResults, 10000);
+    renderCountdown();
+    window.setInterval(renderCountdown, 1000);
+    window.setInterval(() => {
+        if (!document.hidden) refreshResults();
+    }, 10000);
 </script>
 </body>
 </html>
