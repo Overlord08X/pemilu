@@ -34,6 +34,11 @@ services:
       MAIL_HOSTNAME: mail.${APP_DOMAIN:-pemilu.tech}
       DKIM_SELECTOR: default
       TZ: ${APP_TIMEZONE:-Asia/Jakarta}
+      SMTP_RELAY_HOST: ${SMTP_RELAY_HOST:-}
+      SMTP_RELAY_PORT: ${SMTP_RELAY_PORT:-587}
+      SMTP_RELAY_USERNAME: ${SMTP_RELAY_USERNAME:-}
+      SMTP_RELAY_PASSWORD: ${SMTP_RELAY_PASSWORD:-}
+      SMTP_RELAY_FROM: ${SMTP_RELAY_FROM:-}
     volumes:
       - ./docker/mail/keys:/etc/opendkim/keys
     expose:

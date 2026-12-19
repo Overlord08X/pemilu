@@ -88,6 +88,40 @@ postconf -e "bounce_queue_lifetime = 1h"
 postconf -e "notify_classes ="
 postconf -M smtp/unix="smtp unix - - n - 1 smtp"
 postconf -M tlsproxy/unix="tlsproxy unix - - n - 0 tlsproxy"
+
+SMTP_RELAY_HOST="${SMTP_RELAY_HOST:-}"
+SMTP_RELAY_PORT="${SMTP_RELAY_PORT:-587}"
+SMTP_RELAY_USERNAME="${SMTP_RELAY_USERNAME:-}"
+SMTP_RELAY_PASSWORD="${SMTP_RELAY_PASSWORD:-}"
+SMTP_RELAY_FROM="${SMTP_RELAY_FROM:-}"
+
+if [ -n "${SMTP_RELAY_HOST}" ] && [ -n "${SMTP_RELAY_USERNAME}" ] && [ -n "${SMTP_RELAY_PASSWORD}" ]; then
+  printf '[%s]:%s %s:%s\n' "${SMTP_RELAY_HOST}" "${SMTP_RELAY_PORT}" "${SMTP_RELAY_USERNAME}" "${SMTP_RELAY_PASSWORD}" > /etc/postfix/sasl_passwd
+  chmod 600 /etc/postfix/sasl_passwd
+  postmap lmdb:/etc/postfix/sasl_passwd
+  chmod 600 /etc/postfix/sasl_passwd.lmdb
+
+  postconf -e "relayhost = [${SMTP_RELAY_HOST}]:${SMTP_RELAY_PORT}"
+  postconf -e "smtp_sasl_auth_enable = yes"
+  postconf -e "smtp_sasl_password_maps = lmdb:/etc/postfix/sasl_passwd"
+  postconf -e "smtp_sasl_security_options = noanonymous"
+  postconf -e "smtp_sasl_tls_security_options = noanonymous"
+  postconf -e "smtp_tls_security_level = encrypt"
+  postconf -e "smtp_destination_rate_delay = 0s"
+  postconf -e "smtp_destination_concurrency_limit = 2"
+  postconf -e "default_destination_concurrency_limit = 2"
+  postconf -e "minimal_backoff_time = 60s"
+  postconf -M smtp/unix="smtp unix - - n - 2 smtp"
+
+  if [ -n "${SMTP_RELAY_FROM}" ]; then
+    printf 'noreply@%s %s\n' "${MAIL_DOMAIN}" "${SMTP_RELAY_FROM}" > /etc/postfix/generic
+    postmap lmdb:/etc/postfix/generic
+    printf '/^DKIM-Signature:/ IGNORE\n' > /etc/postfix/smtp_header_checks
+    postconf -e "smtp_generic_maps = lmdb:/etc/postfix/generic"
+    postconf -e "smtp_header_checks = regexp:/etc/postfix/smtp_header_checks"
+  fi
+fi
+
 postconf -e "maillog_file = /dev/stdout"
 
 newaliases >/dev/null 2>&1 || true
